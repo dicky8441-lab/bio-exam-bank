@@ -42,7 +42,7 @@ function okOnly(q,o){return (!o.k||q.kind===o.k)&&(!o.t||typeOf(q)===o.t)}
 function setOnly(x,v,on){only[x]=on?v:'';saveOnly();year='';el('year').value='';render();let b=el('only-'+v);if(b)b.focus({preventScroll:true})}
 function onlyBox(){let box=(x,v,label)=>{let o={...only,[x]:v},n=qs.filter(q=>okOnly(q,o)).length,c=only[x]===v;return '<label class="'+(c?'on':'')+(n||c?'':' off')+'"><input type="checkbox" id="only-'+v+'" '+(c?'checked':'')+(n||c?'':' disabled')+' onchange="setOnly(\''+x+'\',\''+v+'\',this.checked)">'+label+'<span>'+n+'</span></label>'};
   return '<div class="only-row"><b>來源</b>'+box('k','教甄','只看教甄')+box('k','生奧','只看生奧')+'</div><div class="only-row"><b>題型</b>'+box('t','mc','只看選擇題')+box('t','open','只看非選題')+'</div>'}
-document.head.insertAdjacentHTML('beforeend','<style>.filters.only{display:block;background:none;padding:0;margin:14px 0 6px}.only-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;margin-bottom:6px;font-size:12.5px}.only-row b{color:var(--mut);font-weight:600}.only-row label{display:flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}.only-row label.on{border-color:var(--green);background:#e6f2ea;color:#0c5c4d;font-weight:650}.only-row label.off{opacity:.5;cursor:default}.only-row label:focus-within{outline:3px solid #db9222;outline-offset:1px}.only-row input{accent-color:var(--green);margin:0;width:15px;height:15px}.g-score{white-space:nowrap}.tag.pts{color:#0d5f4a;background:#dff2e8;font-weight:650}.tag.pts.none{color:#5a706b;background:#eaefec;font-weight:400}.pt-s{margin-left:auto;flex-shrink:0;font-size:12px;color:var(--mut);white-space:nowrap}.pt-s+.done{margin-left:0}.pts-line{margin:0 0 10px;font-size:14px;color:var(--mut)}.pts-line b{color:#0d5f4a}.only-row span{margin-left:auto;color:var(--mut);font:12px Georgia}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>.filters.only{display:block;background:none;padding:0;margin:14px 0 6px}.only-row{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:5px;align-items:center;margin-bottom:6px;font-size:12.5px}.only-row b{color:var(--mut);font-weight:600}.only-row label{display:flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;white-space:nowrap}.only-row label.on{border-color:var(--green);background:#e6f2ea;color:#0c5c4d;font-weight:650}.only-row label.off{opacity:.5;cursor:default}.only-row label:focus-within{outline:3px solid #db9222;outline-offset:1px}.only-row input{accent-color:var(--green);margin:0;width:15px;height:15px}.g-score{white-space:nowrap}.row.adv{background:#f6f7fb;border-radius:8px;color:#4a5670}.row.adv .lead-in{color:#4a5a8a}.tag.pts{color:#0d5f4a;background:#dff2e8;font-weight:650}.tag.pts.none{color:#5a706b;background:#eaefec;font-weight:400}.pt-s{margin-left:auto;flex-shrink:0;font-size:12px;color:var(--mut);white-space:nowrap}.pt-s+.done{margin-left:0}.pts-line{margin:0 0 10px;font-size:14px;color:var(--mut)}.pts-line b{color:#0d5f4a}.only-row span{margin-left:auto;color:var(--mut);font:12px Georgia}</style>');
 function filtered(){return qs.filter(q=>okOnly(q,only)&&(sub<0||q.g===sub)&&(!year||q.src.startsWith(year+' ' )||q.src.startsWith(year+'年')||q.src.startsWith(year+'學'))&&words.split(/\s+/).every(w=>[q.src,q.part,q.t,groups[q.g],q.stem,...q.opts].join(' ').toLowerCase().includes(w)))}
 function tag(q){return '<span class="tag '+(q.kind==='生奧'?'ol':'')+'">'+q.kind+'</span>'}
 function ptsTag(q){return q.pts?'<span class="tag pts" title="'+esc(q.ptsNote||'原卷配分')+'">配分 '+q.pts+' 分</span>':'<span class="tag pts none">原卷未標配分</span>'}
@@ -148,15 +148,17 @@ function extractTerms(raw){
   }
   return terms.slice(0,12);
 }
+// 詳解以高中（含選修）生物與普通生物學為主；以「進階補充」開頭的要點只供參考，不列入評分
+const ADV=/^進階補充/;
 function getRubric(q){
-  let pts=[];
-  if(q.why&&q.why.length>=2){
-    pts=q.why.map((w,i)=>({title:w.match(/^([^：:。；\n]{2,42})[：:]/)?.[1]||('要點 '+(i+1)),text:w}));
+  let pts=[],core=(q.why||[]).filter(w=>!ADV.test(w));
+  if(core.length>=2){
+    pts=core.map((w,i)=>({title:w.match(/^([^：:。；\n]{2,42})[：:]/)?.[1]||('要點 '+(i+1)),text:w}));
   }else{
     let raw=String(q.display||q.ans||'');
     let chunks=raw.split(/(?=[一二三四五六七八九十]+、|[（(]\d+[）)]|[①②③④⑤⑥⑦⑧⑨⑩])|[；\n]+/).map(x=>x.trim()).filter(x=>x.length>=6);
     if(chunks.length>=2)pts=chunks.map((c,i)=>({title:c.match(/^([^：:。；\n]{2,42})[：:]/)?.[1]||('要點 '+(i+1)),text:c}));
-    else pts=[{title:'核心解答',text:(q.why&&q.why[0])||raw}];
+    else pts=[{title:'核心解答',text:core[0]||raw}];
   }
   return pts;
 }
@@ -207,7 +209,7 @@ function gradeEssay(id){
   openQ[id]=true;seen[id]=true;save();render();
   let gEl=el('grade'+id);if(gEl)gEl.scrollIntoView({block:'start',behavior:'smooth'});
 }
-function gradeRule(q){let {p,level,need,lo,hi}=plan(q);return '【配分】本題 '+p+' 分'+(q.pts?'':'（原卷未標配分，暫以 5 分批改）')+(q.ptsNote&&q.pts?'，'+q.ptsNote:'')+'。\n【批改詳細度】'+(level==='low'?'配分低，只判斷核心概念是否正確，回饋以 2 至 3 句為限，covered 與 missing 各最多 1 項，不要求參考詳解以外或次要的細節。':level==='mid'?'中等配分，檢查約 '+need+' 個主要要點，covered 與 missing 各列 1 至 3 項，每項一句。':'配分高，逐一檢查各小題與每個給分要點，指出每個要點得幾分、缺少什麼機制或例子，並評論論述順序與完整度。')+'不要因為沒有寫到超出配分的補充內容而扣分。合理作答約 '+lo+' 至 '+hi+' 字。'}
+function gradeRule(q){let {p,level,need,lo,hi}=plan(q);return '【配分】本題 '+p+' 分'+(q.pts?'':'（原卷未標配分，暫以 5 分批改）')+(q.ptsNote&&q.pts?'，'+q.ptsNote:'')+'。\n【批改詳細度】'+(level==='low'?'配分低，只判斷核心概念是否正確，回饋以 2 至 3 句為限，covered 與 missing 各最多 1 項，不要求參考詳解以外或次要的細節。':level==='mid'?'中等配分，檢查約 '+need+' 個主要要點，covered 與 missing 各列 1 至 3 項，每項一句。':'配分高，逐一檢查各小題與每個給分要點，指出每個要點得幾分、缺少什麼機制或例子，並評論論述順序與完整度。')+'【範圍與用語】考生報考高中生物教師，評分以高中（含選修）生物與普通生物學的內容為準，用高中生能理解、學術上正確的文字回饋。詳解中標「進階補充」者只供參考，沒寫到不扣分，寫對可肯定。不要因為沒有寫到超出配分的補充內容而扣分。合理作答約 '+lo+' 至 '+hi+' 字。'}
 async function gradeWithAI(id){
   let q=by[id],ans=String(pick[id]||'').trim();
   if(!ans){alert('請先在作答欄輸入你的答案，再點 AI 深度批改。');return}
@@ -268,13 +270,13 @@ function renderGrade(q){
       body='<p class="g-sum">'+(done?'核心概念已答到，這個配分不需要再多寫。':g.score>=60?'方向正確，對照下方寫法補一個關鍵詞即可。':g.score>=30?'只寫到一部分，還缺核心敘述。':'還沒寫到核心概念。')+'</p>'+(done?'':'<div class="g-sec warn"><b>滿分寫法參考</b><div class="g-ref">'+esc(q.display)+'</div></div>');
     }else if(level==='mid'){
       let gaps=done?[]:[...parts,...misses].slice(0,Math.max(1,short));
-      body='<div class="g-stats">本題約需 '+need+' 個要點，已答到 '+hits.length+' 個'+(parts.length?'，另有 '+parts.length+' 個寫到一部分':'')+'</div>'+(hits.length?'<div class="g-sec ok"><b>✅ 已答到</b><ul>'+hits.map(x=>li(x,true)).join('')+'</ul></div>':'')+(gaps.length?'<div class="g-sec warn"><b>⚠️ 建議補上</b><ul>'+gaps.map(x=>li(x,true)).join('')+'</ul></div>':'');
+      body='<div class="g-stats">本題約需 '+need+' 個要點，'+(g.ref>=90?'內容與參考答案相符，以下只列可再充實之處':'已答到 '+hits.length+' 個'+(parts.length?'，另有 '+parts.length+' 個寫到一部分':''))+'</div>'+(hits.length?'<div class="g-sec ok"><b>✅ 已答到</b><ul>'+hits.map(x=>li(x,true)).join('')+'</ul></div>':'')+(gaps.length?'<div class="g-sec warn"><b>⚠️ 建議補上</b><ul>'+gaps.map(x=>li(x,true)).join('')+'</ul></div>':'');
     }else{
       let {lo,hi}=plan(q),tips=[];
       if(g.lost?.length)tips.push('題目有分小題，作答中沒看到（'+g.lost.join('）（')+'）的題號，請確認是否漏答，並標上題號方便閱卷。');
       if(g.len<lo)tips.push('目前約 '+g.len+' 字，'+full+' 分的題目建議寫到 '+lo+' 至 '+hi+' 字。');
       let each=fmtPt(full/need);
-      body='<div class="g-stats">本題約需 '+need+' 個要點，每點約 '+each+' 分：✅ 已答到 '+hits.length+' · ⚠️ 部分 '+parts.length+' · ❌ 未答到 '+misses.length+(g.ref!=null?' · 與參考答案重合 '+g.ref+'%':'')+'</div>'
+      body='<div class="g-stats">本題約需 '+need+' 個要點，每點約 '+each+' 分：'+(g.ref>=90?'內容與參考答案相符，以下列出可再充實之處':'✅ 已答到 '+hits.length+' · ⚠️ 部分 '+parts.length+' · ❌ 未答到 '+misses.length)+(g.ref!=null?' · 與參考答案重合 '+g.ref+'%':'')+'</div>'
         +(tips.length?'<div class="g-tip"><b>作答完整度</b>：'+esc(tips.join(' '))+'</div>':'')
         +(hits.length?'<div class="g-sec ok"><b>✅ 已答到的重點</b><ul>'+hits.map(x=>li(x,true)).join('')+'</ul></div>':'')
         +(parts.length?'<div class="g-sec warn"><b>⚠️ 部分提及，補齊細節</b><ul>'+parts.map(x=>li(x,true)).join('')+'</ul></div>':'')
@@ -302,7 +304,7 @@ function result(q){
   return '可點上方「批改我的作答」即時評分並檢查未答到的重點。';
 }
 function pdf(u,n,t){return '<a target="_blank" rel="noopener" href="'+esc(u)+(n?'#page='+n:'')+'">'+esc(t)+(n?'第 '+n+' 頁':'')+' ↗</a>'}
-function sol(q){let id=q.uid,essay=isEssay(q);return '<section class="solution" id="sol'+id+'"><div class="verdict '+(q.discussion?'review':'')+(essay?' essay-verdict':'')+'"><b>'+esc(q.status)+(essay?' · 參考解答要點':'')+'</b>'+(essay?fmtEssayAns(q.display):'<strong>'+esc(q.display)+'</strong>')+'<span class="v-res">'+result(q)+'</span></div><h3>解題思路</h3><p class="ex-p">'+esc(q.ex)+'</p><h3>'+(q.opts.length?'逐項分析':id==='b8'?'逐列推論':'分點得分說明')+'</h3><div class="why-list">'+q.why.map((w,i)=>'<div class="row"><span class="letter '+(q.opts.length&&!q.discussion&&q.variants.some(v=>v.includes(abc[i]))?'hit':'')+'">'+(q.opts.length?abc[i]:i+1)+'</span><div class="reason">'+fmtLead(w)+'</div></div>').join('')+'</div><div class="tip"><b>'+(q.discussion||id==='b8'?'原卷與判讀提醒':'容易混淆的地方')+'</b>'+esc(q.tip)+'</div><div class="refs"><h3>試題出處</h3><p>'+esc(q.src+' '+q.part)+' · '+esc(q.file)+(q.p&&q.file.toLowerCase().endsWith('.pdf')?'　原題第 '+q.p+' 頁':'')+(q.a&&q.file.toLowerCase().endsWith('.pdf')?'　答案第 '+q.a+' 頁':'')+'</p>'+(q.officialUrl?'<p>'+pdf(q.officialUrl,q.p,'生奧官網原題')+'</p>':'')+'<h3>解題依據</h3>'+q.refs.map(s=>'<div class="cite">'+esc(s)+'</div>').join('')+(q.external?.length?'<h3>外部補充</h3>'+q.external.map(([t,u])=>'<p>'+pdf(u,null,t)+'</p>').join(''):'')+'</div></section>'}
+function sol(q){let id=q.uid,essay=isEssay(q);return '<section class="solution" id="sol'+id+'"><div class="verdict '+(q.discussion?'review':'')+(essay?' essay-verdict':'')+'"><b>'+esc(q.status)+(essay?' · 參考解答要點':'')+'</b>'+(essay?fmtEssayAns(q.display):'<strong>'+esc(q.display)+'</strong>')+'<span class="v-res">'+result(q)+'</span></div><h3>解題思路</h3><p class="ex-p">'+esc(q.ex)+'</p><h3>'+(q.opts.length?'逐項分析':id==='b8'?'逐列推論':'分點得分說明')+'</h3><div class="why-list">'+q.why.map((w,i)=>'<div class="row'+(ADV.test(w)?' adv':'')+'"><span class="letter '+(q.opts.length&&!q.discussion&&q.variants.some(v=>v.includes(abc[i]))?'hit':'')+'">'+(q.opts.length?abc[i]:i+1)+'</span><div class="reason">'+fmtLead(w)+'</div></div>').join('')+'</div><div class="tip"><b>'+(q.discussion||id==='b8'?'原卷與判讀提醒':'容易混淆的地方')+'</b>'+esc(q.tip)+'</div><div class="refs"><h3>試題出處</h3><p>'+esc(q.src+' '+q.part)+' · '+esc(q.file)+(q.p&&q.file.toLowerCase().endsWith('.pdf')?'　原題第 '+q.p+' 頁':'')+(q.a&&q.file.toLowerCase().endsWith('.pdf')?'　答案第 '+q.a+' 頁':'')+'</p>'+(q.officialUrl?'<p>'+pdf(q.officialUrl,q.p,'生奧官網原題')+'</p>':'')+'<h3>解題依據</h3>'+q.refs.map(s=>'<div class="cite">'+esc(s)+'</div>').join('')+(q.external?.length?'<h3>外部補充</h3>'+q.external.map(([t,u])=>'<p>'+pdf(u,null,t)+'</p>').join(''):'')+'</div></section>'}
 function reveal(id){openQ[id]=!openQ[id];if(openQ[id])seen[id]=true;save();render();(openQ[id]?el('sol'+id):el('q'+id)).scrollIntoView({block:'start'})}
 function entry(id,v){if(id==='b2')return '<div class="blanks">'+['S','G₂'].map((s,j)=>'<label>'+s+' 期末 <input type="number" min="0" step="any" value="'+esc(v[j]||'')+'" oninput="fillBlank('+j+',this.value)"> 皮克</label>').join('')+'</div>'
 return '<textarea rows="5" placeholder="寫下你的答案或條列重點，點「批改我的作答」即可比對詳解評分並標出未答到的重點" aria-label="我的作答" oninput="pick[active]=this.value;save()">'+esc(v)+'</textarea>'}
