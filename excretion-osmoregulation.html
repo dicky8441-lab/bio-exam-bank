@@ -337,10 +337,65 @@ function sol(q){let id=q.uid,essay=isEssay(q);return '<section class="solution" 
 // 課本實際圖片：本機版讀同資料夾的 textbook-figs.js；公開網頁不附圖檔，由使用者自行選檔後存在這個瀏覽器
 const slugNow=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html$/,'');let BF=null,bfState=location.protocol==='file'+':'?'local':'none';
 function figKeys(q){let x=BF?.q?.[slugNow]?.[q.uid];return x&&x[0]===q.t?x[1].filter(k=>BF.figs[k]):[]}
+// 課本圖中文標示由本機圖檔提供，原書圖片與標示不隨網頁發布。
+function bookLayer(f){
+  const z=f.zh;
+  if(!z||!Array.isArray(z.lines)||!z.lines.length||!(z.w>0&&z.h>0))return '';
+  const lines=z.lines.map(([text,cx,cy,w,h,deg,bg,size,fg])=>{
+    if(![cx,cy,w,h,deg,size].every(Number.isFinite)||size<=0||w<=0||h<=0)return '';
+    const color=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ffffff';
+    return '<g transform="translate('+cx+' '+cy+') rotate('+deg+')"><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="1" fill="'+color(bg)+'"/><text text-anchor="middle" x="0" y="'+(size*.35)+'" font-size="'+size+'" fill="'+color(fg)+'">'+esc(text)+'</text></g>'
+  }).join('');
+  return '<svg class="zh-labels" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+Number(z.w)+' '+Number(z.h)+'" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-family:PingFang TC,Noto Sans TC,Microsoft JhengHei,sans-serif;font-weight:500;line-height:normal">'+lines+'</svg>'
+}
+function toggleBookLang(btn){
+  const fig=btn.closest('figure'), layer=fig.querySelector('.zh-labels');
+  if(!layer)return;
+  const show=layer.style.display==='none';
+  layer.style.display=show?'':'none';
+  btn.textContent=show?'看原圖':'看繁中標示';
+  btn.setAttribute('aria-pressed',String(!show));
+  fig.querySelector('.lang-name').textContent=show?'繁中標示':'原圖';
+}
+function zoomBook(btn){
+  const fig=btn.closest('figure'), dlg=document.createElement('dialog');
+  dlg.style.cssText='border:0;border-radius:12px;width:96vw;max-width:96vw;max-height:95vh;padding:0;background:white;overflow:auto';
+  const bar=document.createElement('div');
+  bar.style.cssText='position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:white;padding:10px;border-bottom:1px solid #dee8e4';
+  const copy=fig.cloneNode(true), image=copy.querySelector('img'), surface=copy.querySelector(".book-surface");
+  copy.style.cssText='margin:0;text-align:center;min-width:100%;width:max-content;padding-bottom:12px';
+  const cap=copy.querySelector('figcaption');
+  cap.style.cssText='margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;text-align:left;font-size:14px';
+  const close=document.createElement('button');
+  close.type='button';close.className='toggle';close.textContent='關閉大圖';close.onclick=()=>dlg.close();
+  bar.append(close,cap);copy.prepend(bar);
+  surface.removeAttribute('onclick');surface.removeAttribute('onkeydown');surface.removeAttribute('role');surface.removeAttribute('tabindex');surface.removeAttribute('aria-label');
+  const orig=btn.querySelector('img'), width=Math.min(innerWidth*.9,Math.max(orig.naturalWidth,orig.clientWidth));
+  let zoomed=false;
+  function adjust(){
+    const w=zoomed?Math.max(width*1.7,orig.naturalWidth*1.4):width;
+    image.style.cssText='display:block;height:auto;max-width:none;max-height:none;width:'+Math.round(w)+'px;cursor:'+(zoomed?'zoom-out':'zoom-in');
+    surface.style.cssText='position:relative;display:inline-block;vertical-align:top;line-height:0';
+  }
+  surface.onclick=()=>{zoomed=!zoomed;adjust()};
+  adjust();dlg.setAttribute('aria-label',orig.alt);dlg.append(copy);document.body.append(dlg);
+  dlg.onclose=()=>dlg.remove();dlg.showModal()
+}
 function bookFigs(q){
-  if(BF){let k=figKeys(q);return k.length?'<div class="book-figs"><b>課本圖</b>'+k.map(x=>{let f=BF.figs[x];return '<figure><img src="'+f.s+'" alt="'+esc(f.b+' '+f.t)+'" onclick="el(\'big\').src=this.src;el(\'preview\').showModal()"><figcaption>'+esc(f.b+'　'+f.t)+'</figcaption></figure>'}).join('')+'</div>':''}
+  if(BF){
+    let k=figKeys(q);
+    if(!k.length)return '';
+    const update=bfState==='local'?'':'<button type="button" class="toggle" style="font-size:12px;float:right" onclick="pickFigs()">更新課本圖檔</button>';
+    return '<div class="book-figs">'+update+'<b>課本圖</b>'+k.map(x=>{
+      const f=BF.figs[x], zh=bookLayer(f), title=esc(f.b+'　'+f.t);
+      if(!/^data:image\/(?:webp|png|jpeg|gif);base64,[A-Za-z0-9+/=]+$/.test(f.s))return '';
+      const action=zh?'<span class="lang-name" style="color:#0d5f4a">繁中標示</span><button class="toggle" type="button" aria-pressed="false" onclick="toggleBookLang(this)">看原圖</button>':'';
+      return '<figure><div style="text-align:center;clear:both"><span class="book-surface" style="display:inline-block;position:relative;max-width:100%;vertical-align:top;line-height:0;cursor:zoom-in" role="button" tabindex="0" aria-label="放大 '+title+'" onclick="zoomBook(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();zoomBook(this)}"><img src="'+f.s+'" alt="'+title+'">'+zh+'</span></div><figcaption style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>'+title+'</span>'+action+'</figcaption></figure>'
+    }).join('')+'</div>'
+  }
   if(q.opts.length||bfState==='local')return '';
-  return '<div class="book-figs book-load"><span>課本圖尚未載入這個瀏覽器。</span><button class="toggle" onclick="pickFigs()">選取課本圖檔</button><span>檔名 textbook-figs.js，只存在你的瀏覽器，不會上傳。</span></div>'}
+  return '<div class="book-figs book-load"><span>課本圖尚未載入這個瀏覽器。</span><button class="toggle" onclick="pickFigs()">選取課本圖檔</button><span>請選 textbook-figs.js。圖片與繁中標示只存在你的瀏覽器，不會上傳。</span></div>'
+}
 function figDB(){return new Promise((ok,no)=>{let r=indexedDB.open('bio-exam-figs',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 function parseFigs(t){let d=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(!d.figs||!d.q)throw new Error('格式不符');return d}
 function figsReady(){if(full||openQ[active])render()}
