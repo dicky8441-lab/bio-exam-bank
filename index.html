@@ -27,6 +27,15 @@ h1 span{font:italic normal 21px Georgia;color:#63827a;letter-spacing:0;margin-le
 .kpi b{display:block;font:700 24px/1.2 Georgia,serif;color:var(--green)}
 .kpi span{font-size:13px;color:var(--mut)}
 main{padding:26px 0 40px}
+.pick{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.pick-g{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pick-g b{font-size:14px;color:var(--mut)}
+.pick label{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:9px;background:white;font-size:15px;cursor:pointer}
+.pick label:has(input:checked){border-color:var(--green);background:var(--mint);color:var(--green-d);font-weight:650}
+.pick label:focus-within{outline:3px solid #db9222;outline-offset:2px}
+.pick input{accent-color:var(--green);width:16px;height:16px;margin:0}
+.pick p{flex-basis:100%;margin:0;font-size:13px;color:var(--mut)}
+.unit.none{opacity:.5}
 .domain{margin-bottom:36px;scroll-margin-top:78px}
 .d-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #c4d5cc;padding-bottom:8px;margin-bottom:8px}
 .d-title{display:flex;align-items:baseline;gap:10px}
@@ -90,11 +99,17 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
     <h1>生物試題庫<span>Biology Exam Bank</span></h1>
     <p class="lead">收錄生奧初賽 2023–2027、複賽 2022–2026（A／B 卷）與教甄 100–115 學年度（國高中含代理）。參照全華高中生物章節與系統分區，依考點相近程度混排，可分開篩選生奧與教甄，附逐項解析、原卷出處與教科書依據。</p>
     <div class="kpi-row">
-      <div class="kpi"><b>1587</b><span>目前已上線題數</span></div>
-      <div class="kpi"><b>173 / 1414</b><span>生奧 ／ 教甄題數</span></div>
-      <div class="kpi"><b>6 / 33</b><span>已上線單元進度</span></div>
+      <div class="kpi"><b id="k-total">1903</b><span id="k-label">目前已上線題數</span></div>
+      <div class="kpi"><b>190 / 1713</b><span>生奧 ／ 教甄題數</span></div>
+      <div class="kpi"><b>1480 / 423</b><span>選擇題 ／ 非選題</span></div>
+      <div class="kpi"><b>11 / 33</b><span>已上線單元進度</span></div>
       <div class="kpi"><b>2026-12-30</b><span>最近更新日期</span></div>
     </div>
+  </section>
+  <section class="pick" aria-label="勾選篩選">
+    <div class="pick-g"><b>來源</b><label><input type="checkbox" data-x="k" value="教甄">只看教甄</label><label><input type="checkbox" data-x="k" value="生奧">只看生奧</label></div>
+    <div class="pick-g"><b>題型</b><label><input type="checkbox" data-x="t" value="mc">只看選擇題</label><label><input type="checkbox" data-x="t" value="open">只看非選題</label></div>
+    <p>都不勾就是全部題目。勾選後進入任何單元都會沿用，在單元頁也能隨時改。</p>
   </section>
   <main>
     <section class="domain" id="cytology">
@@ -103,79 +118,79 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
     <div class="d-meta">已上線 6 / 6 單元</div>
   </div>
   <p class="d-desc">對齊選修Ⅰ Ch1–3 與選修Ⅱ Ch1：細胞構造、細胞膜與物質運輸、酵素代謝、呼吸、光合作用與細胞週期。</p>
-  <div class="grid"><article class="unit live">
+  <div class="grid"><article class="unit live" data-by="32 2 162 24">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Cell cycle</span></div>
   <h3>細胞週期</h3>
   <p class="desc">間期與 DNA 複製、週期蛋白與檢查點、端粒、有絲／減數分裂、聯會互換、不分離與配子套數變化。</p>
-  <div class="stats"><b>220 題</b><span>生奧 34 · 教甄 186 · 14 組考點 · 25 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="cell-cycle.html">開始互動練習 →</a></div>
-</article><article class="unit live">
+  <div class="stats"><b><span class="n-hit">220</span> 題</b><span>生奧 34 · 教甄 186 · 14 組考點 · 25 張圖</span><br><span>選擇題 194 · 非選題 26</span></div>
+  <div class="u-act"><a class="btn primary go" href="cell-cycle.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="46 2 293 47">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Cell structure &amp; organelles</span></div>
   <h3>細胞構造與胞器</h3>
   <p class="desc">顯微鏡與分級離心、原核真核比較、細胞核與核糖體、內膜系統、溶體過氧化體、粒線體葉綠體與細胞骨架。</p>
-  <div class="stats"><b>388 題</b><span>生奧 48 · 教甄 340 · 8 組考點 · 32 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="cell-structure.html">開始互動練習 →</a></div>
-</article><article class="unit live">
+  <div class="stats"><b><span class="n-hit">388</span> 題</b><span>生奧 48 · 教甄 340 · 8 組考點 · 32 張圖</span><br><span>選擇題 339 · 非選題 49</span></div>
+  <div class="u-act"><a class="btn primary go" href="cell-structure.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="21 2 120 27">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Membrane &amp; transport</span></div>
   <h3>細胞膜與物質運輸</h3>
   <p class="desc">流體鑲嵌模型、膜流動性、擴散滲透與水勢、通道蛋白、主動運輸、協同運輸與胞吞胞吐。</p>
-  <div class="stats"><b>170 題</b><span>生奧 23 · 教甄 147 · 6 組考點 · 19 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="membrane-transport.html">開始互動練習 →</a></div>
-</article><article class="unit live">
+  <div class="stats"><b><span class="n-hit">170</span> 題</b><span>生奧 23 · 教甄 147 · 6 組考點 · 19 張圖</span><br><span>選擇題 141 · 非選題 29</span></div>
+  <div class="u-act"><a class="btn primary go" href="membrane-transport.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="32 1 216 31">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Biomolecules &amp; enzymes</span></div>
   <h3>生物分子、酵素與代謝</h3>
   <p class="desc">醣類脂質蛋白質核酸、自由能與 ATP 偶聯、酵素動力學、競爭／非競爭抑制與異位回饋調控。</p>
-  <div class="stats"><b>280 題</b><span>生奧 33 · 教甄 247 · 6 組考點 · 34 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="enzymes-metabolism.html">開始互動練習 →</a></div>
-</article><article class="unit live">
+  <div class="stats"><b><span class="n-hit">280</span> 題</b><span>生奧 33 · 教甄 247 · 6 組考點 · 34 張圖</span><br><span>選擇題 248 · 非選題 32</span></div>
+  <div class="u-act"><a class="btn primary go" href="enzymes-metabolism.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="12 0 149 37">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Cellular respiration</span></div>
   <h3>細胞呼吸與發酵</h3>
   <p class="desc">糖解作用、丙酮酸氧化、檸檬酸循環、電子傳遞鏈、化學滲透磷酸化、解偶聯與發酵作用。</p>
-  <div class="stats"><b>198 題</b><span>生奧 12 · 教甄 186 · 6 組考點 · 22 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="cellular-respiration.html">開始互動練習 →</a></div>
-</article><article class="unit live">
+  <div class="stats"><b><span class="n-hit">198</span> 題</b><span>生奧 12 · 教甄 186 · 6 組考點 · 22 張圖</span><br><span>選擇題 161 · 非選題 37</span></div>
+  <div class="u-act"><a class="btn primary go" href="cellular-respiration.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="23 0 231 77">
   <div class="u-top"><span class="badge live">已上線</span><span class="en">Photosynthesis</span></div>
   <h3>光合作用</h3>
   <p class="desc">葉綠體與光合色素、光系統與電子流、卡爾文循環、光呼吸與 C3／C4／CAM 植物比較。</p>
-  <div class="stats"><b>331 題</b><span>生奧 23 · 教甄 308 · 6 組考點 · 48 張圖</span></div>
-  <div class="u-act"><a class="btn primary" href="photosynthesis.html">開始互動練習 →</a></div>
+  <div class="stats"><b><span class="n-hit">331</span> 題</b><span>生奧 23 · 教甄 308 · 6 組考點 · 48 張圖</span><br><span>選擇題 254 · 非選題 77</span></div>
+  <div class="u-act"><a class="btn primary go" href="photosynthesis.html">開始互動練習 →</a></div>
 </article></div>
 </section><section class="domain" id="genetics-molbio">
   <div class="d-head">
     <div class="d-title"><span class="num">02</span><h2>遺傳與分子生物學<span>Genetics &amp; Molecular Biology</span></h2></div>
-    <div class="d-meta">已上線 0 / 6 單元</div>
+    <div class="d-meta">已上線 5 / 6 單元</div>
   </div>
   <p class="d-desc">對齊必修 Ch2 與選修Ⅰ Ch4–6：從古典遺傳、染色體遺傳到中心法則、基因調控與生物技術。</p>
-  <div class="grid"><article class="unit planned">
-  <div class="u-top"><span class="badge planned">規劃中</span><span class="en">Mendelian &amp; extensions</span></div>
+  <div class="grid"><article class="unit live" data-by="17 0 126 50">
+  <div class="u-top"><span class="badge live">已上線</span><span class="en">Mendelian &amp; extensions</span></div>
   <h3>孟德爾與延伸遺傳</h3>
   <p class="desc">分離與獨立分配律、試交機率、不完全／共顯性、複等位基因、上位作用與多基因遺傳。</p>
-  
-  <div class="u-act"><span class="soon">待建置</span></div>
-</article><article class="unit planned">
-  <div class="u-top"><span class="badge planned">規劃中</span><span class="en">Chromosomal &amp; linkage</span></div>
+  <div class="stats"><b><span class="n-hit">193</span> 題</b><span>生奧 17 · 教甄 176 · 6 組考點 · 27 張圖</span><br><span>選擇題 143 · 非選題 50</span></div>
+  <div class="u-act"><a class="btn primary go" href="mendelian-genetics.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="0 0 0 40">
+  <div class="u-top"><span class="badge building">非選題先行</span><span class="en">Chromosomal &amp; linkage</span></div>
   <h3>染色體遺傳、性聯與連鎖互換</h3>
   <p class="desc">性聯遺傳與劑量補償、連鎖重組率與三點試交圖譜、系譜分析、細胞質遺傳與染色體結構異常。</p>
-  
-  <div class="u-act"><span class="soon">待建置</span></div>
-</article><article class="unit planned">
-  <div class="u-top"><span class="badge planned">規劃中</span><span class="en">DNA structure &amp; replication</span></div>
+  <div class="stats"><b><span class="n-hit">40</span> 題</b><span>生奧 0 · 教甄 40 · 6 組考點 · 9 張圖</span><br><span>選擇題 0 · 非選題 40（選擇題與生奧待補）</span></div>
+  <div class="u-act"><a class="btn primary go" href="chromosomal-inheritance.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="0 0 0 14">
+  <div class="u-top"><span class="badge building">非選題先行</span><span class="en">DNA structure &amp; replication</span></div>
   <h3>遺傳物質證據與 DNA 複製</h3>
   <p class="desc">轉形與噬菌體證據、核酸雙股結構、半保留複製、複製叉酵素與 DNA 損傷修復。</p>
-  
-  <div class="u-act"><span class="soon">待建置</span></div>
-</article><article class="unit planned">
-  <div class="u-top"><span class="badge planned">規劃中</span><span class="en">Transcription &amp; translation</span></div>
+  <div class="stats"><b><span class="n-hit">14</span> 題</b><span>生奧 0 · 教甄 14 · 6 組考點 · 2 張圖</span><br><span>選擇題 0 · 非選題 14（選擇題與生奧待補）</span></div>
+  <div class="u-act"><a class="btn primary go" href="dna-replication.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="0 0 0 21">
+  <div class="u-top"><span class="badge building">非選題先行</span><span class="en">Transcription &amp; translation</span></div>
   <h3>轉錄、轉譯與遺傳密碼</h3>
   <p class="desc">原核與真核轉錄差異、RNA 剪接加帽修飾、遺傳密碼、tRNA、核糖體轉譯與基因突變。</p>
-  
-  <div class="u-act"><span class="soon">待建置</span></div>
-</article><article class="unit planned">
-  <div class="u-top"><span class="badge planned">規劃中</span><span class="en">Gene regulation &amp; viruses</span></div>
+  <div class="stats"><b><span class="n-hit">21</span> 題</b><span>生奧 0 · 教甄 21 · 6 組考點 · 1 張圖</span><br><span>選擇題 0 · 非選題 21（選擇題與生奧待補）</span></div>
+  <div class="u-act"><a class="btn primary go" href="gene-expression.html">開始互動練習 →</a></div>
+</article><article class="unit live" data-by="0 0 0 48">
+  <div class="u-top"><span class="badge building">非選題先行</span><span class="en">Gene regulation &amp; viruses</span></div>
   <h3>基因表現調控與病毒</h3>
   <p class="desc">乳糖與色胺酸操縱組、表觀遺傳與染色質修飾、真核轉錄／miRNA 調控、噬菌體與反轉錄病毒。</p>
-  
-  <div class="u-act"><span class="soon">待建置</span></div>
+  <div class="stats"><b><span class="n-hit">48</span> 題</b><span>生奧 0 · 教甄 48 · 6 組考點 · 6 張圖</span><br><span>選擇題 0 · 非選題 48（選擇題與生奧待補）</span></div>
+  <div class="u-act"><a class="btn primary go" href="gene-regulation-virus.html">開始互動練習 →</a></div>
 </article><article class="unit planned">
   <div class="u-top"><span class="badge planned">規劃中</span><span class="en">Biotechnology &amp; genomics</span></div>
   <h3>生物技術與基因體</h3>
@@ -342,5 +357,21 @@ footer{border-top:1px solid var(--line);padding:18px 0 34px;font-size:13px;color
   </main>
   <footer>各單元作答紀錄以題目編號存於本機瀏覽器，各裝置分開保留。題號與頁碼依原卷標示，解說依大學教科書整理。</footer>
 </div>
+<script>
+const KEY='bio-exam-only',boxes=[...document.querySelectorAll('.pick input')],total=document.getElementById('k-total'),label=document.getElementById('k-label');
+let only={k:'',t:''};try{Object.assign(only,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+function draw(){
+  boxes.forEach(b=>b.checked=only[b.dataset.x]===b.value);
+  let sum=0,any=only.k||only.t;
+  document.querySelectorAll('.unit[data-by]').forEach(u=>{
+    let [a,b,c,d]=u.dataset.by.split(' ').map(Number),n=(only.k==='教甄'?0:(only.t==='open'?0:a)+(only.t==='mc'?0:b))+(only.k==='生奧'?0:(only.t==='open'?0:c)+(only.t==='mc'?0:d));
+    sum+=n;u.querySelector('.n-hit').textContent=n;u.classList.toggle('none',!n);
+    let g=u.querySelector('.go');g.href=g.getAttribute('href').split('?')[0]+(any?'?k='+encodeURIComponent(only.k)+'&t='+only.t:'');
+  });
+  total.textContent=sum;label.textContent=any?'符合勾選條件的題數':'目前已上線題數';
+}
+boxes.forEach(b=>b.onchange=()=>{only[b.dataset.x]=b.checked?b.value:'';try{localStorage.setItem(KEY,JSON.stringify(only))}catch{}draw()});
+addEventListener('pageshow',()=>{try{Object.assign(only,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}draw()});draw();
+</script>
 </body>
 </html>
