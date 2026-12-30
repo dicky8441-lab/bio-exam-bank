@@ -373,5 +373,6 @@ function draw(){
 boxes.forEach(b=>b.onchange=()=>{only[b.dataset.x]=b.checked?b.value:'';try{localStorage.setItem(KEY,JSON.stringify(only))}catch{}draw()});
 addEventListener('pageshow',()=>{try{Object.assign(only,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}draw()});draw();
 </script>
+<script src="search.js" defer></script>
 </body>
 </html>
