@@ -333,7 +333,34 @@ function result(q){
   return '可點上方「批改我的作答」即時評分並檢查未答到的重點。';
 }
 function pdf(u,n,t){return '<a target="_blank" rel="noopener" href="'+esc(u)+(n?'#page='+n:'')+'">'+esc(t)+(n?'第 '+n+' 頁':'')+' ↗</a>'}
-function sol(q){let id=q.uid,essay=isEssay(q);return '<section class="solution" id="sol'+id+'"><div class="verdict '+(q.discussion?'review':'')+(essay?' essay-verdict':'')+'"><b>'+esc(q.status)+(essay?' · 參考解答要點':'')+'</b>'+(essay?fmtEssayAns(q.display):'<strong>'+esc(q.display)+'</strong>')+'<span class="v-res">'+result(q)+'</span></div>'+bookFigs(q)+(q.fig?'<figure class="howto"><figcaption>'+esc(q.figCap||'示範圖解')+'</figcaption><div class="howto-wrap" tabindex="0">'+q.fig+'</div>'+(q.figSrc?'<div class="howto-src">依據課本圖：'+esc(q.figSrc)+'</div>':'')+'</figure>':'')+(q.tab?'<figure class="howto cmp"><figcaption>'+esc(q.tabCap||'比較表')+'</figcaption>'+q.tab+'</figure>':'')+'<h3>解題思路</h3><div class="ex-p">'+rich(q.ex)+'</div><h3>'+(q.opts.length?'逐項分析':id==='b8'?'逐列推論':'分點得分說明')+'</h3><div class="why-list">'+q.why.map((w,i)=>'<div class="row'+(ADV.test(w)?' adv':'')+'"><span class="letter '+(q.opts.length&&!q.discussion&&q.variants.some(v=>v.includes(abc[i]))?'hit':'')+'">'+(q.opts.length?abc[i]:i+1)+'</span><div class="reason">'+fmtLead(w)+'</div></div>').join('')+'</div><div class="tip"><b>'+(q.discussion||id==='b8'?'原卷與判讀提醒':'容易混淆的地方')+'</b>'+esc(q.tip)+'</div><div class="refs"><h3>試題出處</h3><p>'+esc(q.src+' '+q.part)+' · '+esc(q.file)+(q.p&&q.file.toLowerCase().endsWith('.pdf')?'　原題第 '+q.p+' 頁':'')+(q.a&&q.file.toLowerCase().endsWith('.pdf')?'　答案第 '+q.a+' 頁':'')+'</p>'+(q.officialUrl?'<p>'+pdf(q.officialUrl,q.p,'生奧官網原題')+'</p>':'')+'<h3>解題依據</h3>'+q.refs.map(s=>'<div class="cite">'+esc(s)+'</div>').join('')+(q.external?.length?'<h3>外部補充</h3>'+q.external.map(([t,u])=>'<p>'+pdf(u,null,t)+'</p>').join(''):'')+'</div></section>'}
+// FIVE LAYERS
+document.head.insertAdjacentHTML('beforeend',"<style>.rewrite{color:#192f2a;line-height:1.8;overflow-wrap:anywhere}.rewrite details{border-top:1px solid #cfdfd7;margin:0;padding:0}.rewrite summary{font-size:19px;padding:14px 0;cursor:pointer;color:#0b614e;font-weight:700}.rewrite details:first-child{background:#f2f8f4;padding:0 clamp(10px,2vw,20px);border:1px solid #cfe2d7;border-radius:12px;margin-bottom:18px}\n.rewrite .inside{padding-bottom:16px}.rewrite p,.rewrite ul,.rewrite ol{margin:7px 0 10px}.rewrite h3,.rewrite h4{margin:15px 0 5px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;color:#143e34}.rewrite h3 i{font-style:normal;white-space:nowrap;font-size:14px}.rewrite small,.rewrite .subtle{color:#536860;font-size:13px}.rewrite strong,.rewrite b{color:#0d5d4d}.rewrite table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0;font-size:15px}.rewrite td,.rewrite th{border:1px solid #b9d1c6;padding:7px;vertical-align:top;text-align:left}.rewrite th{background:#e5f1ea}.rewrite .diagrams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rewrite .diagrams figure{margin:0}.rewrite .diagrams svg{width:100%;height:auto}.rewrite svg text{font-family:inherit}.rewrite .diagrams text{font-size:16px;fill:#143832;text-anchor:middle}.rewrite .diagrams .key{fill:#0d604c;font-weight:700}.rewrite .diagrams .lab,.rewrite .diagrams .sm{font-size:14px;fill:#844320}.rewrite figcaption{font-size:15px}.rewrite blockquote{white-space:pre-wrap;margin:6px 0;padding:10px 13px;background:#f5f8f5;border-left:3px solid #9dc2b4;font-size:15px}.rewrite [lang=en]{font-family:Georgia,serif;font-size:16px}.rewrite .origin{margin:15px 0}.rewrite .call{padding:11px;background:#eff7f3}.rewrite .note{color:#4b655c}\n@media(max-width:670px){.rewrite .diagrams{grid-template-columns:1fr}.rewrite table{font-size:14px}.rewrite td,.rewrite th{padding:5px}}\n</style>");
+function practiceOnly(){
+ let mode=new URLSearchParams(location.search).get('practice');
+ if(!mode||full||!el('q'+active))return;
+ const dlg=document.createElement('dialog');dlg.id='practice-only';dlg.style.cssText='border:0;border-radius:14px;padding:14px;max-height:88vh;width:min(780px,94vw);overflow:auto';
+ dlg.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:1em"><strong>'+esc(by[active].t)+'</strong><button class="toggle" onclick="this.closest(\'dialog\').close()">回到題目</button></div>';
+ document.body.append(dlg);drill.mount();const b=el('practice');if(!b){dlg.remove();return}
+ dlg.append(b);dlg.addEventListener('click',e=>{if(/^(paper|answer|again|to:.*)$/.test(e.target.dataset.op||''))dlg.close()});dlg.addEventListener('close',()=>dlg.remove());dlg.showModal();
+}
+function originalText(q){
+ const k=slugNow+'/'+q.uid,lib=BF?.library?.[k],sources=q.edition.sources;
+ const button=bfState==='local'?'':'<button type="button" class="toggle" onclick="pickFigs()">更新私人圖文檔</button>';
+ return '<p class="subtle">原卷　'+esc(q.src+' · '+q.part)+(q.p?' · 第 '+esc(q.p)+' 頁':'')+'</p>'+
+ (lib?'':'<p>完整段落由本機的 textbook-figs.js 載入。'+button+'</p>')+
+ sources.map((name,i)=>{
+ const r=lib?.find(a=>a.name===name);if(!r)return '<p>'+esc(name)+'</p>';
+ const link='';
+ return '<div class="origin"><b>'+esc(name)+'</b> '+link+(r.en?'<blockquote lang="en">'+esc(r.en)+'</blockquote>':'')+'<blockquote>'+esc(r.zh)+'</blockquote></div>'
+ }).join('')+(lib?button:'')
+}
+function revisedSolution(q){
+ const x=q.edition,fold=(t,b)=>'<details open><summary>'+t+'</summary><div class="inside">'+b+'</div></details>';
+ return '<section class="solution rewrite" id="sol'+q.uid+'">'+fold('考場示範答案','<small>'+esc(q.status)+' · 依原題配分整理</small>'+x.answer)+fold('得分關鍵','<small>整理後的理解，非官方配分細則</small>'+x.points)+fold('完整學理解說',x.explain+bookFigs(q))+fold('教學延伸',x.teach)+fold('參考來源與原文',originalText(q))+'</section>'
+}
+// END FIVE LAYERS
+
+function sol(q){if(q.edition)return revisedSolution(q);let id=q.uid,essay=isEssay(q);return '<section class="solution" id="sol'+id+'"><div class="verdict '+(q.discussion?'review':'')+(essay?' essay-verdict':'')+'"><b>'+esc(q.status)+(essay?' · 參考解答要點':'')+'</b>'+(essay?fmtEssayAns(q.display):'<strong>'+esc(q.display)+'</strong>')+'<span class="v-res">'+result(q)+'</span></div>'+bookFigs(q)+(q.fig?'<figure class="howto"><figcaption>'+esc(q.figCap||'示範圖解')+'</figcaption><div class="howto-wrap" tabindex="0">'+q.fig+'</div>'+(q.figSrc?'<div class="howto-src">依據課本圖：'+esc(q.figSrc)+'</div>':'')+'</figure>':'')+(q.tab?'<figure class="howto cmp"><figcaption>'+esc(q.tabCap||'比較表')+'</figcaption>'+q.tab+'</figure>':'')+'<h3>解題思路</h3><div class="ex-p">'+rich(q.ex)+'</div><h3>'+(q.opts.length?'逐項分析':id==='b8'?'逐列推論':'分點得分說明')+'</h3><div class="why-list">'+q.why.map((w,i)=>'<div class="row'+(ADV.test(w)?' adv':'')+'"><span class="letter '+(q.opts.length&&!q.discussion&&q.variants.some(v=>v.includes(abc[i]))?'hit':'')+'">'+(q.opts.length?abc[i]:i+1)+'</span><div class="reason">'+fmtLead(w)+'</div></div>').join('')+'</div><div class="tip"><b>'+(q.discussion||id==='b8'?'原卷與判讀提醒':'容易混淆的地方')+'</b>'+esc(q.tip)+'</div><div class="refs"><h3>試題出處</h3><p>'+esc(q.src+' '+q.part)+' · '+esc(q.file)+(q.p&&q.file.toLowerCase().endsWith('.pdf')?'　原題第 '+q.p+' 頁':'')+(q.a&&q.file.toLowerCase().endsWith('.pdf')?'　答案第 '+q.a+' 頁':'')+'</p>'+(q.officialUrl?'<p>'+pdf(q.officialUrl,q.p,'生奧官網原題')+'</p>':'')+'<h3>解題依據</h3>'+q.refs.map(s=>'<div class="cite">'+esc(s)+'</div>').join('')+(q.external?.length?'<h3>外部補充</h3>'+q.external.map(([t,u])=>'<p>'+pdf(u,null,t)+'</p>').join(''):'')+'</div></section>'}
 // 課本實際圖片：本機版讀同資料夾的 textbook-figs.js；公開網頁不附圖檔，由使用者自行選檔後存在這個瀏覽器
 const slugNow=decodeURIComponent(location.pathname.split('/').pop()||'').replace(/\.html$/,'');let BF=null,bfState=location.protocol==='file'+':'?'local':'none';
 function figKeys(q){let x=BF?.q?.[slugNow]?.[q.uid];return x&&x[0]===q.t?x[1].filter(k=>BF.figs[k]):[]}
@@ -415,7 +442,7 @@ el('list').innerHTML=groups.map((g,j)=>{let b=a.filter(q=>q.g===j);if(!b.length)
 let sel=el('list').querySelector('.sel');if(sel){let l=el('list');if(sel.offsetTop<l.scrollTop||sel.offsetTop+sel.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=sel.offsetTop-l.clientHeight*.35}
 el('jump').innerHTML=a.map(q=>'<option value="'+q.uid+'" '+(active===q.uid?'selected':'')+'>'+num(q.id)+' · '+q.kind+' · '+esc(q.t)+(q.badge?'〔'+esc(q.badge)+'〕':'')+'</option>').join('')
 el('mode').textContent=full?'逐題練習':'整份詳解';el('status').textContent='已看詳解 '+n+' / '+a.length;el('bar').style.width=n/Math.max(1,a.length)*100+'%';return a}
-function render(){let a=nav();el('cards').innerHTML=a.length?(full?a.map(card).join(''):card(by[active],a.indexOf(by[active]),a)):'<article>沒有符合這組條件的題目。 <button class="toggle" onclick="clearAll()">清除篩選</button></article>';drill.mount()}
+function render(){let a=nav();el('cards').innerHTML=a.length?(full?a.map(card).join(''):card(by[active],a.indexOf(by[active]),a)):'<article>沒有符合這組條件的題目。 <button class="toggle" onclick="clearAll()">清除篩選</button></article>'}
 function toggleMode(){full=!full;render();window.scrollTo(0,0)}
 el('subject').innerHTML='<option value="-1">全部考點</option>'+groups.map((x,i)=>'<option value="'+i+'">'+num(i+1)+'　'+x+'</option>').join('')
 el('year').innerHTML='<option value="">全部年度</option>'+[...new Set(qs.map(q=>q.src.match(/^\d+/)[0]))].sort((a,b)=>b-a).map(y=>'<option value="'+y+'">'+y+(y.length===4?' 生奧':' 教甄')+'</option>').join('')
@@ -530,6 +557,6 @@ setInterval(tickClock,500);return {mount,guide}
 function openHash(){let m=location.hash.match(/^#q=(.+)$/),id=m&&decodeURIComponent(m[1]);if(!id||!by[id])return false;
   if(!filtered().some(q=>q.uid===id)){only={k:'',t:''};sub=-1;year='';words='';el('subject').value='-1';el('year').value='';el('search').value=''}
   history.replaceState(null,'',location.pathname+location.search);active=id;save();render();requestAnimationFrame(()=>el(full?'q'+id:'cards').scrollIntoView({block:'start'}));return true}
-addEventListener('hashchange',openHash);if(!openHash())render();loadFigs();
+addEventListener('hashchange',openHash);if(!openHash())render();loadFigs();practiceOnly();
 {let s=document.createElement('script');s.src='search.js';document.head.append(s)}
 </script></html>
