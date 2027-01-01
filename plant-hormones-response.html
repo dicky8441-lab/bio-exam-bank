@@ -42,7 +42,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.filters.only{display:block
 function filtered(){return qs.filter(q=>okOnly(q,only)&&(sub<0||q.g===sub)&&(!year||q.src.startsWith(year+' ' )||q.src.startsWith(year+'年')||q.src.startsWith(year+'學'))&&words.split(/\s+/).every(w=>[q.src,q.part,q.t,groups[q.g],q.stem,...q.opts].join(' ').toLowerCase().includes(w)))}
 function tag(q){return '<span class="tag '+(q.kind==='生奧'?'ol':'')+'">'+q.kind+'</span>'}
 function ptsTag(q){return q.pts?'<span class="tag pts" title="'+esc(q.ptsNote||'原卷配分')+'">配分 '+q.pts+' 分</span>':'<span class="tag pts none">原卷未標配分</span>'}
-function ptsLine(q){if(q.opts.length)return '';let {p,level,need,lo,hi}=plan(q);return '<div class="pts-line"><b>'+(q.pts?'配分 '+q.pts+' 分':'原卷未標配分，暫以 '+p+' 分批改')+'</b>'+(q.pts&&q.ptsNote?'（'+esc(q.ptsNote)+'）':'')+' · '+LEVEL[level]+'，約需 '+need+' 個要點、'+lo+'–'+hi+' 字</div>'}
+function ptsLine(q){if(q.opts.length)return '';return '<div class="pts-line"><b>'+ (q.pts?'配分 '+q.pts+' 分':'原卷未標配分，暫以 5 分批改')+'</b> · '+esc(drill.guide(q)[0])+' · 先答題目要求，依配分安排篇幅。</div>'}
 function isEssay(q){return !q.opts.length&&q.uid!=='b2'&&q.uid!=='b8'}
 function go(id){active=id;save();if(full){nav();el('q'+id).scrollIntoView()}else{render();if(innerWidth<761||scrollY>195)el('cards').scrollIntoView({block:'start'})}}
 function narrow(){sub=+el('subject').value;year=el('year').value;words=el('search').value.trim().toLowerCase();render()}
@@ -218,7 +218,7 @@ function evaluateEssay(q,userRaw){
   let rb=bigrams(normBio(q.display||q.ans)),same=0;for(let g of rb)if(ub.has(g))same++;
   let ref=rb.size?Math.round(same/rb.size*100):0;
   let cleanLen=u.replace(/\s+/g,'').length;
-  if(ref<90){if(cleanLen<4)rawScore=0;else if(cleanLen<12&&rawScore>45)rawScore=45}
+  // 不以答案長度設得分上限。
   if(ref>=25)rawScore=Math.max(rawScore,ref);
   rawScore=Math.min(100,rawScore);
   let marks=[...new Set([...q.stem.matchAll(/(?:^|\n|\s)[（(](\d)[）)]/g)].map(m=>m[1]))],lost=marks.length>1?marks.filter(m=>!new RegExp('[（(]\\s*'+m+'\\s*[）)]|(^|\\n)\\s*'+m+'\\s*[.、．]').test(userRaw)):[];
@@ -231,7 +231,7 @@ function gradeEssay(id){
   openQ[id]=true;seen[id]=true;save();render();
   let gEl=el('grade'+id);if(gEl)gEl.scrollIntoView({block:'start',behavior:'smooth'});
 }
-function gradeRule(q){let {p,level,need,lo,hi}=plan(q);return '【配分】本題 '+p+' 分'+(q.pts?'':'（原卷未標配分，暫以 5 分批改）')+(q.ptsNote&&q.pts?'，'+q.ptsNote:'')+'。\n【批改詳細度】'+(level==='low'?'配分低，只判斷核心概念是否正確，回饋以 2 至 3 句為限，covered 與 missing 各最多 1 項，不要求參考詳解以外或次要的細節。':level==='mid'?'中等配分，檢查約 '+need+' 個主要要點，covered 與 missing 各列 1 至 3 項，每項一句。':'配分高，逐一檢查各小題與每個給分要點，指出每個要點得幾分、缺少什麼機制或例子，並評論論述順序與完整度。')+'【範圍與用語】考生報考高中生物教師，評分以高中（含選修）生物與普通生物學的內容為準，用高中生能理解、學術上正確的文字回饋。詳解中標「進階補充」者只供參考，沒寫到不扣分，寫對可肯定。不要因為沒有寫到超出配分的補充內容而扣分。合理作答約 '+lo+' 至 '+hi+' 字。'}
+function gradeRule(q){let {p,level,need,lo,hi}=plan(q);return '【配分】本題 '+p+' 分'+(q.pts?'':'（原卷未標配分，暫以 5 分批改）')+(q.ptsNote&&q.pts?'，'+q.ptsNote:'')+'。\n【批改詳細度】'+(level==='low'?'配分低，只判斷核心概念是否正確，回饋以 2 至 3 句為限，covered 與 missing 各最多 1 項，不要求參考詳解以外或次要的細節。':level==='mid'?'中等配分，檢查約 '+need+' 個主要要點，covered 與 missing 各列 1 至 3 項，每項一句。':'配分高，逐一檢查各小題與每個給分要點，指出每個要點得幾分、缺少什麼機制或例子，並評論論述順序與完整度。')+'【範圍與用語】考生報考高中生物教師，評分以高中（含選修）生物與普通生物學的內容為準，用高中生能理解、學術上正確的文字回饋。詳解中標「進階補充」者只供參考，沒寫到不扣分，寫對可肯定。不要因為沒有寫到超出配分的補充內容而扣分。請先確認有無漏答，再指出因果缺口、專有名詞與圖文說明。'+drill.guide(q)[1]+' 寫作建議與學科計分分開，不因字數、缺前言或未加非必要教法扣分。'}
 async function gradeWithAI(id){
   let q=by[id],ans=String(pick[id]||'').trim();
   if(!ans){alert('請先在作答欄輸入你的答案，再點 AI 深度批改。');return}
@@ -296,14 +296,14 @@ function renderGrade(q){
     let li=(x,det)=>'<li><b>'+esc(x.title)+'</b>'+(x.matched.length&&det?' <span class="kw-ok">已寫到：'+esc(x.matched.join('、'))+'</span>':'')+(x.state!=='hit'&&x.missed.length?'<div class="kw-miss">可補上：'+esc(x.missed.slice(0,level==='high'?5:3).join('、'))+'</div>':'')+(x.state!=='hit'&&det?'<div class="g-ref">'+fmtLead(x.text)+'</div>':'')+'</li>';
     if(level==='low'){
       // 低配分：一句判斷，直接給滿分寫法，不展開次要要點
-      body='<p class="g-sum">'+(done?'核心概念已答到，這個配分不需要再多寫。':g.score>=60?'方向正確，對照下方寫法補一個關鍵詞即可。':g.score>=30?'只寫到一部分，還缺核心敘述。':'還沒寫到核心概念。')+'</p>'+(done?'':'<div class="g-sec warn"><b>滿分寫法參考</b><div class="g-ref">'+rich(q.display)+'</div></div>');
+      body='<p class="g-sum">'+(done?'核心概念已答到，這個配分不需要再多寫。':g.score>=60?'方向正確，對照下方寫法補一個關鍵詞即可。':g.score>=30?'只寫到一部分，還缺核心敘述。':'還沒寫到核心概念。')+'</p>'+(done?'':'<div class="g-sec warn"><b>參考寫法</b><div class="g-ref">'+rich(q.display)+'</div></div>');
     }else if(level==='mid'){
       let gaps=done?[]:[...parts,...misses].slice(0,Math.max(1,short));
       body='<div class="g-stats">本題約需 '+need+' 個要點，'+(g.ref>=90?'內容與參考答案相符，以下只列可再充實之處':'已答到 '+hits.length+' 個'+(parts.length?'，另有 '+parts.length+' 個寫到一部分':''))+'</div>'+(hits.length?'<div class="g-sec ok"><b>✅ 已答到</b><ul>'+hits.map(x=>li(x,true)).join('')+'</ul></div>':'')+(gaps.length?'<div class="g-sec warn"><b>⚠️ 建議補上</b><ul>'+gaps.map(x=>li(x,true)).join('')+'</ul></div>':'');
     }else{
       let {lo,hi}=plan(q),tips=[];
       if(g.lost?.length)tips.push('題目有分小題，作答中沒看到（'+g.lost.join('）（')+'）的題號，請確認是否漏答，並標上題號方便閱卷。');
-      if(g.len<lo)tips.push('目前約 '+g.len+' 字，'+full+' 分的題目建議寫到 '+lo+' 至 '+hi+' 字。');
+      tips.push('先確認各小題都已回答，再檢查關鍵詞、因果和圖文是否對得起來。');
       let each=fmtPt(full/need);
       body='<div class="g-stats">本題約需 '+need+' 個要點，每點約 '+each+' 分：'+(g.ref>=90?'內容與參考答案相符，以下列出可再充實之處':'✅ 已答到 '+hits.length+' · ⚠️ 部分 '+parts.length+' · ❌ 未答到 '+misses.length)+(g.ref!=null?' · 與參考答案重合 '+g.ref+'%':'')+'</div>'
         +(tips.length?'<div class="g-tip"><b>作答完整度</b>：'+esc(tips.join(' '))+'</div>':'')
@@ -312,7 +312,7 @@ function renderGrade(q){
         +(misses.length?'<div class="g-sec '+(done?'warn':'miss')+'"><b>'+(done?'💡 加分補充（不影響得分）':'❌ 尚未回答到的重點')+'</b><ul>'+misses.map(x=>li(x,true)).join('')+'</ul></div>':'');
     }
   }
-  return keyPanel+'<section class="grade-box '+tier+'" id="grade'+q.uid+'"><div class="g-head flex sp"><div class="flex"><span class="g-score">'+fmtPt(pt)+'<small> / '+full+' 分</small></span><div><b>'+(g.mode==='ai'?'Gemini AI 批改':'即時批改')+' · '+LEVEL[level]+' · '+tierLabel+'</b><div class="small">'+(q.pts?'依原始配分給分':'原卷未標配分，暫以 '+full+' 分批改')+' · 批改時間 '+esc(g.at)+'</div></div></div><div class="flex" style="gap:6px;flex-wrap:wrap"><button class="toggle" onclick="gradeWithAI(\''+q.uid+'\')">✨ '+(hasKey?'用 Gemini AI 重批':'啟用 AI 深度批改')+'</button><button class="toggle" onclick="copyAiPrompt(\''+q.uid+'\')">複製給 AI</button>'+(hasKey?'<button class="toggle" onclick="aiOpen=!aiOpen;render()">Key 設定</button>':'')+'</div></div><div class="g-bar"><div style="width:'+g.score+'%"></div></div>'+body+'</section>';
+  return keyPanel+'<section class="grade-box '+tier+'" id="grade'+q.uid+'"><div class="g-head flex sp"><div class="flex"><span class="g-score">'+fmtPt(pt)+'<small> / '+full+' 分</small></span><div><b>'+(g.mode==='ai'?'Gemini AI 批改':'關鍵詞比對估分')+' · '+LEVEL[level]+' · '+tierLabel+'</b><div class="small">'+(q.pts?'按題目配分估算，非官方評分':'原卷未標配分，暫以 '+full+' 分批改')+' · 批改時間 '+esc(g.at)+'</div></div></div><div class="flex" style="gap:6px;flex-wrap:wrap"><button class="toggle" onclick="gradeWithAI(\''+q.uid+'\')">✨ '+(hasKey?'用 Gemini AI 重批':'啟用 AI 深度批改')+'</button><button class="toggle" onclick="copyAiPrompt(\''+q.uid+'\')">複製給 AI</button>'+(hasKey?'<button class="toggle" onclick="aiOpen=!aiOpen;render()">Key 設定</button>':'')+'</div></div><div class="g-bar"><div style="width:'+g.score+'%"></div></div>'+body+'</section>';
 }
 
 function result(q){
@@ -415,12 +415,118 @@ el('list').innerHTML=groups.map((g,j)=>{let b=a.filter(q=>q.g===j);if(!b.length)
 let sel=el('list').querySelector('.sel');if(sel){let l=el('list');if(sel.offsetTop<l.scrollTop||sel.offsetTop+sel.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=sel.offsetTop-l.clientHeight*.35}
 el('jump').innerHTML=a.map(q=>'<option value="'+q.uid+'" '+(active===q.uid?'selected':'')+'>'+num(q.id)+' · '+q.kind+' · '+esc(q.t)+(q.badge?'〔'+esc(q.badge)+'〕':'')+'</option>').join('')
 el('mode').textContent=full?'逐題練習':'整份詳解';el('status').textContent='已看詳解 '+n+' / '+a.length;el('bar').style.width=n/Math.max(1,a.length)*100+'%';return a}
-function render(){let a=nav();el('cards').innerHTML=a.length?(full?a.map(card).join(''):card(by[active],a.indexOf(by[active]),a)):'<article>沒有符合這組條件的題目。 <button class="toggle" onclick="clearAll()">清除篩選</button></article>'}
+function render(){let a=nav();el('cards').innerHTML=a.length?(full?a.map(card).join(''):card(by[active],a.indexOf(by[active]),a)):'<article>沒有符合這組條件的題目。 <button class="toggle" onclick="clearAll()">清除篩選</button></article>';drill.mount()}
 function toggleMode(){full=!full;render();window.scrollTo(0,0)}
 el('subject').innerHTML='<option value="-1">全部考點</option>'+groups.map((x,i)=>'<option value="'+i+'">'+num(i+1)+'　'+x+'</option>').join('')
 el('year').innerHTML='<option value="">全部年度</option>'+[...new Set(qs.map(q=>q.src.match(/^\d+/)[0]))].sort((a,b)=>b-a).map(y=>'<option value="'+y+'">'+y+(y.length===4?' 生奧':' 教甄')+'</option>').join('')
 el('jump').onchange=e=>go(e.target.value);el('mode').onclick=toggleMode;el('reset').onclick=()=>{if(confirm('清除這個題組在本機的所有作答與批改紀錄？')){pick={};seen={};openQ={};grades={};active=qs[0].uid;full=false;clearAll();save();window.scrollTo(0,0)}}
 el('print').onclick=()=>window.print();window.onbeforeprint=()=>{printing=full;full=true;render()};window.onafterprint=()=>{full=printing;render()};
+// PRACTICE BEGIN
+document.head.insertAdjacentHTML('beforeend',"<style>.prep{--ink:#153d36;--sea:#126953;--hair:#cedfd6;--soft:#f2f8f4;color:var(--ink);font-size:15px;line-height:1.65;background:#fff;border:1px solid var(--hair);border-radius:16px;margin:18px 0;padding:clamp(14px,2vw,24px);text-align:left;overflow-wrap:anywhere}\n.prep *{box-sizing:border-box}\n.prep h2,.prep h3,.prep p,.prep ol{margin:0 0 8px;line-height:1.6;letter-spacing:0}\n.prep h2{font-size:clamp(20px,2vw,26px);font-weight:750}\n.prep h3{font-size:17px;color:var(--ink)}\n.prep small,.prep .hint2{color:#4a655d;font-size:13px;line-height:1.6}\n.prep .over2{font-weight:700;color:var(--sea);font-size:13px;letter-spacing:.06em}\n.prep .row2,.prep .tabs2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.prep .tabs2{margin:12px 0 16px;border-bottom:1px solid var(--hair);gap:5px}\n.prep button,.prep a,.prep select,.prep input:not([type=checkbox]){font:inherit;font-size:14px;width:auto;height:auto;min-height:37px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--hair);background:white;color:var(--ink);border-radius:9px;text-decoration:none;padding:6px 12px;max-width:100%;cursor:pointer;line-height:1.55;white-space:normal}\n.prep .tabs2 button{border:none;background:none;border-radius:0;border-bottom:3px solid transparent;color:#51655e;padding:9px 12px;font-weight:650}\n.prep .tabs2 button[aria-pressed=true]{border-color:var(--sea);color:var(--sea)}\n.prep button:hover,.prep a:hover{background:var(--soft)}\n.prep button.main2,.prep a.main2,.prep button.on2{background:var(--sea);color:white;border-color:var(--sea)}\n.prep a:focus-visible,.prep button:focus-visible,.prep textarea:focus,.prep input:focus{outline:3px solid #45a295;outline-offset:2px}\n.prep .spread2{justify-content:space-between}.prep .clock2{font:700 23px ui-monospace,monospace;font-variant-numeric:tabular-nums}\n.prep .late2,.prep .red2 textarea{color:#a73e28}\n.prep .pad2{padding:14px;background:var(--soft);border-radius:11px;margin:12px 0}\n.prep textarea{width:100%;min-height:76px;margin:4px 0 8px;padding:10px;background:white;border:1px solid #c2d5ca;border-radius:8px;font:inherit;font-weight:400;color:#213735;line-height:1.65;resize:vertical}\n.prep input[type=number]{width:74px;cursor:text}.prep input[type=checkbox]{accent-color:var(--sea);margin:3px 7px 0 0;vertical-align:text-top;width:16px;height:16px}\n.prep label{display:block;margin:5px 0;font-size:14px;font-weight:550}.prep .cards2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:14px 0}\n.prep a.tile2{padding:15px;align-items:flex-start;justify-content:flex-start;flex-direction:column;gap:5px;text-align:left;display:flex}.prep .tile2 b{font-size:16px}\n.prep .list2{max-height:310px;overflow:auto;margin:10px 0}\n.prep .list2 a,.prep .list2 button{width:100%;border:0;border-bottom:1px solid #e1ece6;border-radius:0;justify-content:space-between;text-align:left;gap:12px;padding:10px 6px}\n.prep .list2 span{flex:1}.prep summary{cursor:pointer;font-weight:650;color:var(--sea);padding:7px 0}\n.prep details{margin:6px 0}.prep .past2{white-space:pre-wrap;font-size:14px;border-left:3px solid var(--hair);padding:7px 12px}\n.prep .note2{display:block;margin:7px 0;white-space:pre-wrap}\n.prep .alert2{background:#fff4de;color:#843a12;padding:6px}.prep .alert2:empty{display:none}\n@media(max-width:600px){.prep{padding:12px;font-size:14px}.prep .tabs2 button{padding:8px 6px;font-size:13px}.prep textarea{font-size:16px}.prep .list2 a,.prep .list2 button{flex-wrap:wrap}.prep .list2 span{flex-basis:100%}.prep select{width:100%}}\n@media print{.prep{display:none!important}}\n</style>");
+// 教甄自練：練習紀錄與既有答題、評分資料分開保存。
+const drill=(()=>{
+const $=s=>document.querySelector('#practice '+s),ns='bio-prep-v1/',modes=['筆試','考點筆記','試教','口試','重練紀錄'];
+let mode=Math.max(0,['write','notes','teach','oral','review'].indexOf(new URLSearchParams(location.search).get('practice')));
+let q,topic,record,tid,rid;
+function get(k){try{return JSON.parse(localStorage.getItem(ns+k))||{}}catch{return {}}}
+function put(k,o){try{localStorage.setItem(ns+k,JSON.stringify(o));return true}catch{if($('.alert2'))$('.alert2').textContent='瀏覽器無法儲存。請先複製筆記，再檢查儲存空間。';return false}}
+const clean=esc;
+function guide(x){
+ let a=x.typ+' '+x.t+' '+x.stem;
+ if(x.opts.length)return ['選擇題','圈出題幹的限定詞，先判斷每個選項，再檢查單選或多選。','我能說出錯項錯在哪裡。'];
+ let g=/名詞解釋/.test(x.typ)?['名詞解釋','先下定義，再補例子或易混淆的差異。'+(x.pts===2?'可試著用兩行寫完。':''),'定義包含能區別相近名詞的特徵。']:
+ /計算|算出|求出/.test(a)?['計算','列出已知條件、關係式和代入過程，最後寫出答案。','我有核對單位、分母和題目條件。']:
+ /比較|異同|差異|相異/.test(a)?['比較','開頭交代共同問題，再用相同項目逐一對照，最後說明差異造成的結果。','各對象按相同標準比較，沒有只寫其中一方。']:
+ /教學|迷思|板書|教案/.test(a)?['教學與迷思','指出學生可能怎麼想，設計一個追問，再說明如何確認他已理解。','教學步驟能對應學生的困難。']:
+ /填充|填空/.test(a)?['填答','按題號逐格作答，先核對題目要求的名詞與格式。','沒有漏格或答錯位置。']:
+ ['申論與問答','先用一句話回答核心問題，再把關鍵詞放在各點開頭，寫清楚前因和後果。','題目要問的現象與原因都寫清楚了。'];
+ if(/畫出|作圖|繪圖|繪製|圖解|圖示|畫圖|板書/.test(a)){g[1]+=' 圖上標明方向與對象，再用文字解釋箭頭。';g.push('圖和說明文字能互相對照。')}
+ return g
+}
+const button=(name,op,cls='')=>`<button type="button" class="${cls}" data-op="${op}">${clean(name)}</button>`;
+const field=(k,label,tip='',r=3,personal=false)=>`<label class="${k==='fix'?'red2':''}">${label}<textarea rows="${r}" data-field="${k}" data-personal="${+personal}" placeholder="${clean(tip)}">${clean((personal?record:topic)[k]||'')}</textarea></label>`;
+const checklist=(prefix,list,personal=false)=>list.map((t,i)=>`<label><input type="checkbox" data-field="${prefix+i}" data-personal="${+personal}" ${(personal?record:topic)[prefix+i]?'checked':''}>${clean(t)}</label>`).join('');
+const time=s=>Math.floor(s/60).toString().padStart(2,'0')+':'+(s%60).toString().padStart(2,'0');
+const clockKey=()=>mode===0?'write':mode===2?'teach':'oral';
+const clock=()=>record[clockKey()]||{};
+const elapsed=c=>Math.max(0,Math.floor(((c.ms||0)+(c.since?Date.now()-c.since:0))/1000));
+function tickClock(){
+ if(!$('#clock2'))return;
+ let c=clock(),s=elapsed(c),left=(c.limit||Number($('#mins2').value)*60)-s;
+ $('#clock2').textContent=(left<0?'超時 ':'')+time(Math.abs(Math.round(left)));
+ $('#clock2').classList.toggle('late2',left<=0);
+ $('#cue2').textContent=left<=0?'時間到。先收尾，未完成的留待重練。':mode===2?(s>=780?'回扣開場並檢核理解':s>=600?'第 13 分鐘前完成推理題':s>=300?'第 10 分鐘前完成核心板書':s>=60?'第 5 分鐘前帶出主問題':'用 60 秒喚起舊知、提出問題'):mode===0?'先答必寫內容，還有時間再補例子。':'先回答問題，再舉具體例子。'
+}
+function timer(){
+ const c=clock();
+ return `<div class="pad2"><div class="row2"><strong class="clock2" id="clock2" role="timer"></strong><input type="number" aria-label="練習分鐘" id="mins2" min="0.5" max="180" step="0.5" value="${c.limit?c.limit/60:mode===2?15:mode===3?2:q.opts.length?1:q.pts?Math.max(1,Math.round(q.pts*1.2)/2):2}" ${c.limit?'disabled':''}> 分鐘 ${button(c.since?'暫停':c.limit?'繼續':'開始計時','start','main2')}${button('重設計時','reset')}${mode===0&&!c.limit?button('2 分鐘快練','quick'):''}</div><small id="cue2"></small></div>`
+}
+function pause(c){if(c.since){c.ms=(c.ms||0)+Date.now()-c.since;delete c.since}}
+function other(){
+ let list=qs.filter(x=>x.g===q.g&&x.uid!==q.uid&&x.kind==='教甄').sort((a,b)=>parseInt(b.src)-parseInt(a.src));
+ return `<details><summary>同考點其他教甄題（${list.length}）</summary><div class="list2">${list.map(x=>button(x.src+' · '+x.t,'to:'+x.uid)).join('')}</div></details>`
+}
+function history2(){
+ return (record.rounds||[]).slice().reverse().map((r,i)=>`<details><summary>第 ${record.rounds.length-i} 次 · ${clean(r.date)} · ${time(r.seconds)} · ${clean(r.state)}</summary><div class="past2">${clean(r.answer)}</div><div class="past2 late2">${clean(r.fix||'未填訂正')}</div></details>`).join('')||'<p>還沒有完成的練習。只看詳解不計入次數。</p>'
+}
+function panel(){
+ const g=guide(q),n=record.rounds?.length||0;
+ const tasks=[...q.stem.matchAll(/(?:^|\s)[（(](\d+)[）)]\s*([^\n]{1,78})/g)].map(x=>x[1]+'．'+x[2]);
+ if(tasks.length>1)g.push(...tasks.map(x=>'已答 '+x));
+ const current=groups[q.g],title=clean(current),special=/月經|卵巢週期/.test(current)?'把卵巢、子宮內膜和激素曲線的時間軸對齊，逐一指出分泌器官與作用對象。若子宮內膜未剝落，還要知道哪些條件？':/減數分裂|套數/.test(current)?'先畫起點與終點，問學生「減少的是什麼？」再請學生用同源染色體的分配解釋。':/CAM/.test(current)?'用同一張表對照固定碳的時間與位置，追問這樣的分工解決了什麼問題。':'標明圖上的起點、終點與因果方向。拿掉口頭解說後，學生能看懂嗎？';
+ const review=`<div class="pad2"><h3>對照詳解再訂正</h3>${checklist('self',['已回答題目要求的每一小題。',...g.slice(2),'關鍵詞清楚，因果和用語精確。'],true)}${field('fix','訂正與漏答處','保留原答，在這裡補上漏掉的機制、算式或理由。',2,true)}<div class="row2">${button('存為待重練','retry')}${button('記錄已掌握','pass','main2')}</div></div>`;
+ let content;
+ if(mode===0)content=`<b>${g[0]} · 第 ${n+1} 次練習</b><p>${g[1]}</p>${timer()}<div class="row2">${button('紙筆寫完，對答案','paper')}${button('保留畫面作答，對答案','answer')}${button(record.flag?'移出待重練':'標記待重練','flag')}</div><small>${q.opts.length?'選擇題先確認倒扣規則。':q.pts?'以 60 分鐘寫 100 分估算，四捨五入至半分鐘，最短 1 分鐘。':'未標配分，預設快速練習。'}時間可自訂，練習建議不列入計分。</small>${record.draft?'<div class="past2">'+clean(record.draft)+'</div>':''}${record.draft||openQ[q.uid]?review:''}${other()}`;
+ if(mode===1)content=`<h3>${title}</h3><small>同一考點共用這頁，輸入即儲存。先查高中各版課本，再用普生或專書釐清機制。</small>${field('core','一句話回答什麼？','考場上最想先寫的第一句',2)}${field('reason','關鍵詞、比較項目或因果順序','每行寫一點，先放關鍵詞。',5)}${field('gap','迷思、今年新題與待查出處','哪一步還說不清楚？書名、章節或圖號是什麼？')}${other()}`;
+ if(mode===2)content=`<h3>試教 · ${title}</h3><p>${special}</p>${timer()}${field('opening','60 秒開場','學生已經知道什麼？把今天的主問題寫在黑板上。',2)}${field('blackboard','核心板書與節奏','第 5 分鐘：\n第 10 分鐘：\n第 13 分鐘：',4)}${field('probe','迷思題、推理題與收束問題','問完停一停，再用學生可能的回答引出下一步。')}<details open><summary>試教準備檢核</summary>${checklist('teachCheck',['已練習 60 秒開場','已畫核心板書','已核對學科概念','設計一題釐清迷思','設計一題引導推理','排好第 5、10、13 分鐘進度','結尾回扣開場','已看過自己的錄影'])}</details>${field('reflect','錄影後，我下次要改什麼？','記下哪一段卡住、如何換個方式提問。',2)}`;
+ if(mode===3)content=`<h3>口試 · ${title}</h3>${timer()}${field('why','為什麼這樣教？','從這題的學習困難說明教法，舉一個學生的反應。')}${field('missing','剛才略過哪個概念？','如果學生追問機制，你會怎麼解釋？')}${field('experience','自我介紹或導師、行政情境','選一次真實經驗，說出情境、處理方式、結果和調整。沒有相同經驗就交代差異。')}`;
+ if(mode===4){
+  let todo=qs.filter(x=>get(slugNow+'/'+x.uid).flag);
+  content=`<h3>本題歷次作答與訂正</h3>${history2()}<p>${button('遮住詳解，重新作答','again','main2')}</p><h3>本單元待重練 · ${todo.length} 題</h3><div class="list2">${todo.map(x=>button(x.t,'to:'+x.uid)).join('')}</div>`
+ }
+ return `<div class="row2 spread2"><b>教甄練習</b><small>已練 ${n} 次${record.flag?' · 待重練':''}　${clean(record.rounds?.at(-1)?.state||'')}</small></div><div class="tabs2">${modes.map((m,i)=>`<button type="button" data-op="mode:${i}" aria-pressed="${mode===i}">${m}</button>`).join('')}</div><div class="alert2" role="status"></div>${content}<small>依生物教師陪伴團第 3 場整理 · 個人自練紀錄只存在這個瀏覽器。</small>`
+}
+function mount(){
+ if(q&&q.uid!==active&&clock().since){pause(clock());put(rid,record)}
+ if(full||!el('q'+active))return;
+ q=by[active];rid=slugNow+'/'+q.uid;tid=slugNow+'/g/'+q.g;topic=get(tid);record=get(rid);
+ const box=document.createElement('section');box.id='practice';box.className='prep';
+ let art=el('q'+active);art.querySelector('.stem').after(box);box.innerHTML=panel();tickClock();
+ box.oninput=e=>{let t=e.target,k=t.dataset.field;if(!k){tickClock();return}
+ let own=t.dataset.personal==='1',obj=own?record:topic;obj[k]=t.type==='checkbox'?t.checked:t.value;put(own?rid:tid,obj)};
+ box.onclick=e=>{let action=e.target.closest('[data-op]')?.dataset.op;if(!action)return;
+ let [op,v]=action.split(':'),c=clock(),warn=t=>$('.alert2').textContent=t;
+ if(op==='to'){mode=0;if(!filtered().some(x=>x.uid===v))clearAll();go(v);return}
+ if(op==='start'){let m=$('#mins2');if(!m.value||!m.checkValidity())return warn('請輸入 0.5 到 180 分鐘，以半分鐘為單位。');
+ if(c.since)pause(c);else{c.limit=Number(m.value)*60;c.since=Date.now()}record[clockKey()]=c}
+ if(op==='quick')record.write={limit:120,since:Date.now()};
+ if(op==='reset')delete record[clockKey()];
+ if(op==='flag')record.flag=!record.flag;
+ if(op==='mode'){pause(c);mode=+v}
+ if(op==='paper'||op==='answer'){
+  const ans=Array.isArray(pick[active])?pick[active].join('、'):String(pick[active]||'').trim();
+  if(op==='answer'&&!ans)return warn('請先在下方作答，或選「紙筆寫完」。');
+  pause(c);record.draft=op==='paper'?'紙筆作答（原答留在紙上）':ans;openQ[active]=true;seen[active]=true;save()
+ }
+ if(op==='retry'||op==='pass'){
+  if(!record.draft){let a=Array.isArray(pick[active])?pick[active].join('、'):String(pick[active]||'').trim();if(!a)return warn('請先選擇紙筆或畫面作答，保留本次初答。');record.draft=a}
+  pause(c);record.flag=op==='retry';(record.rounds??=[]).push({date:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}),state:record.flag?'待重練':'已掌握',answer:record.draft,fix:record.fix,seconds:elapsed(c)});
+  delete record.write;delete record.fix;delete record.draft;for(let k of Object.keys(record))if(k.startsWith('self'))delete record[k];mode=4
+ }
+ if(op==='again'){
+  if(record.draft||record.fix){mode=0;box.innerHTML=panel();tickClock();return warn('請先保存本次作答與訂正，再重新作答。')}
+  if(pick[active]&&!confirm('清空目前的作答欄與批改結果？歷次已保存的練習會保留。'))return;
+  delete pick[active];delete grades[active];delete openQ[active];delete record.write;mode=0;save()
+ }
+ if(!put(rid,record))return;
+ if(['paper','answer','again'].includes(op)){render();if(op!=='again')el('sol'+active)?.scrollIntoView({block:'start'});return}
+ box.innerHTML=panel();tickClock()
+ }
+}
+setInterval(tickClock,500);return {mount,guide}
+})();
+
+// PRACTICE END
 function openHash(){let m=location.hash.match(/^#q=(.+)$/),id=m&&decodeURIComponent(m[1]);if(!id||!by[id])return false;
   if(!filtered().some(q=>q.uid===id)){only={k:'',t:''};sub=-1;year='';words='';el('subject').value='-1';el('year').value='';el('search').value=''}
   history.replaceState(null,'',location.pathname+location.search);active=id;save();render();requestAnimationFrame(()=>el(full?'q'+id:'cards').scrollIntoView({block:'start'}));return true}
