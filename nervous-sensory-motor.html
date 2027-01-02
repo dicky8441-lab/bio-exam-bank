@@ -365,6 +365,7 @@ function formatMath(inner){
 function formatQuote(t){
  let h=esc(t);
  h=h.replace(/\$([^$\n\u4e00-\u9fff]+?)\$/g,(_,m)=>formatMath(m));
+ h=h.replace(/\\\((.+?)\\\)/g,(full,m)=>/[\n\u4e00-\u9fff]/.test(m)?full:formatMath(m));
  h=h.replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');
  return h;
 }
