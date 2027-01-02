@@ -338,7 +338,7 @@ function result(q){
 }
 function pdf(u,n,t){return '<a target="_blank" rel="noopener" href="'+esc(u)+(n?'#page='+n:'')+'">'+esc(t)+(n?'第 '+n+' 頁':'')+' ↗</a>'}
 // FIVE LAYERS
-document.head.insertAdjacentHTML('beforeend',"<style>.rewrite{color:#192f2a;line-height:1.8;overflow-wrap:anywhere}.rewrite details{border-top:1px solid #cfdfd7;margin:0;padding:0}.rewrite summary{font-size:19px;padding:14px 0;cursor:pointer;color:#0b614e;font-weight:700}.rewrite details:first-child{background:#f2f8f4;padding:0 clamp(10px,2vw,20px);border:1px solid #cfe2d7;border-radius:12px;margin-bottom:18px}\n.rewrite .inside{padding-bottom:16px}.rewrite p,.rewrite ul,.rewrite ol{margin:7px 0 10px}.rewrite h3,.rewrite h4{margin:15px 0 5px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;color:#143e34}.rewrite h3 i{font-style:normal;white-space:nowrap;font-size:14px}.rewrite small,.rewrite .subtle{color:#536860;font-size:13px}.rewrite strong,.rewrite b{color:#0d5d4d}.rewrite table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0;font-size:15px}.rewrite td,.rewrite th{border:1px solid #b9d1c6;padding:7px;vertical-align:top;text-align:left}.rewrite th{background:#e5f1ea}.rewrite .diagrams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rewrite .diagrams figure{margin:0}.rewrite .diagrams svg{width:100%;height:auto}.rewrite svg text{font-family:inherit}.rewrite .diagrams text{font-size:16px;fill:#143832;text-anchor:middle}.rewrite .diagrams .key{fill:#0d604c;font-weight:700}.rewrite .diagrams .lab,.rewrite .diagrams .sm{font-size:14px;fill:#844320}.rewrite figcaption{font-size:15px}.rewrite blockquote{white-space:pre-wrap;margin:6px 0;padding:10px 13px;background:#f5f8f5;border-left:3px solid #9dc2b4;font-size:15px}.rewrite [lang=en]{font-family:Georgia,serif;font-size:16px}.rewrite .origin{margin:15px 0}.rewrite .call{padding:11px;background:#eff7f3}.rewrite .note{color:#4b655c}\n@media(max-width:670px){.rewrite .diagrams{grid-template-columns:1fr}.rewrite table{font-size:14px}.rewrite td,.rewrite th{padding:5px}}\n</style>");
+document.head.insertAdjacentHTML('beforeend',"<style>.rewrite{color:#192f2a;line-height:1.8;overflow-wrap:anywhere}.rewrite details{border-top:1px solid #cfdfd7;margin:0;padding:0}.rewrite summary{font-size:19px;padding:14px 0;cursor:pointer;color:#0b614e;font-weight:700}.rewrite details:first-child{background:#f2f8f4;padding:0 clamp(10px,2vw,20px);border:1px solid #cfe2d7;border-radius:12px;margin-bottom:18px}\n.rewrite .inside{padding-bottom:16px}.rewrite p,.rewrite ul,.rewrite ol{margin:7px 0 10px}.rewrite h3,.rewrite h4{margin:15px 0 5px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:17px;color:#143e34}.rewrite h3 i{font-style:normal;white-space:nowrap;font-size:14px}.rewrite small,.rewrite .subtle{color:#536860;font-size:13px}.rewrite strong,.rewrite b{color:#0d5d4d}.rewrite table{width:100%;border-collapse:collapse;table-layout:fixed;margin:10px 0;font-size:15px}.rewrite td,.rewrite th{border:1px solid #b9d1c6;padding:7px;vertical-align:top;text-align:left}.rewrite th{background:#e5f1ea}.rewrite .diagrams{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rewrite .diagrams figure{margin:0}.rewrite .diagrams svg{width:100%;height:auto}.rewrite svg text{font-family:inherit}.rewrite .diagrams text{font-size:16px;fill:#143832;text-anchor:middle}.rewrite .diagrams .key{fill:#0d604c;font-weight:700}.rewrite .diagrams .lab,.rewrite .diagrams .sm{font-size:14px;fill:#844320}.rewrite figcaption{font-size:15px}.rewrite blockquote{white-space:pre-wrap;margin:6px 0;padding:10px 13px;background:#f5f8f5;border-left:3px solid #9dc2b4;font-size:15px}.rewrite [lang=en]{font-family:Georgia,serif;font-size:16px}.rewrite .call{padding:11px;background:#eff7f3}.rewrite .note{color:#4b655c}\n.rewrite .apa-cite{display:inline-block;padding:0 6px;margin:0 2px;border-radius:5px;background:#fff2cc;color:#7a3800;border:1px solid #e0a838;font-size:.86em;font-weight:700;line-height:1.55;vertical-align:baseline;white-space:nowrap}.rewrite .apa-cite.hs{background:#e6f0ff;color:#14407a;border-color:#8cb4ea}\n.rewrite .src-banner{margin:0 0 12px;padding:9px 12px;background:#fff8e6;border:1px solid #e6c677;border-radius:8px;font-size:14px;color:#5c3a00;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.rewrite .src-banner code,.rewrite .subtle code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}\n.rewrite .src-group{margin:10px 0 18px;padding:10px 12px 6px;background:#faf8f2;border:1px solid #e5d8b8;border-left:4px solid #c98a1c;border-radius:8px}.rewrite .src-label{font-size:12px;font-weight:700;letter-spacing:.06em;color:#8a4f00;margin-bottom:6px}\n.rewrite .origin{margin:10px 0;padding-top:8px;border-top:1px dashed #e2d8c0}.rewrite .src-group .origin:first-of-type{margin-top:4px;padding-top:0;border-top:0}.rewrite .origin-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:4px}.rewrite .origin-bib{font-size:13px;color:#4f635c}\n.rewrite .src-group blockquote{margin:5px 0;padding:8px 11px;background:#ffffff;border-left:3px solid #d5b97b;border-radius:4px;font-size:14.5px;line-height:1.72}.rewrite .src-group blockquote[lang=en]{background:#fdfcf9;color:#273733;font-size:15px}\n.rewrite .bib-list{margin:8px 0 12px;padding-left:1.3em;font-size:14.5px;color:#2e4740}.rewrite .bib-list li{margin:4px 0}.rewrite .subtle .toggle{margin-left:8px}\n@media(max-width:670px){.rewrite .diagrams{grid-template-columns:1fr}.rewrite table{font-size:14px}.rewrite td,.rewrite th{padding:5px}.rewrite .apa-cite{white-space:normal}.rewrite .src-group{padding:8px 9px 4px}}</style>");
 function practiceOnly(){
  let mode=new URLSearchParams(location.search).get('practice');
  if(!mode||full||!el('q'+active))return;
@@ -347,20 +347,43 @@ function practiceOnly(){
  document.body.append(dlg);drill.mount();const b=el('practice');if(!b){dlg.remove();return}
  dlg.append(b);dlg.addEventListener('click',e=>{if(/^(paper|answer|again|to:.*)$/.test(e.target.dataset.op||''))dlg.close()});dlg.addEventListener('close',()=>dlg.remove());dlg.showModal();
 }
-function originalText(q){
- const k=slugNow+'/'+q.uid,lib=BF?.library?.[k],sources=q.edition.sources;
+function passageCard(r){
+ const hs=r.kind==='hs',cls=hs?'apa-cite hs':'apa-cite',label=r.cite||r.name||'來源',bib=r.bib&&r.bib!==label?r.bib:'';
+ return '<div class="origin"><div class="origin-head"><span class="'+cls+'">('+esc(label)+')</span>'+(bib?'<span class="origin-bib">'+esc(bib)+'</span>':'')+'</div>'+
+ (r.en?'<blockquote lang="en">'+esc(r.en)+'</blockquote>':'')+
+ '<blockquote>'+esc(r.zh)+'</blockquote></div>';
+}
+function hydrateExplain(q){
+ const k=slugNow+'/'+q.uid,lib=BF?.library?.[k];
  const button=bfState==='local'?'':'<button type="button" class="toggle" onclick="pickFigs()">更新私人圖文檔</button>';
+ let html=q.edition.explain||'';
+ if(!lib){
+  html=html.replace(/<div class="src-slot" data-refs="[^"]*"><\/div>/g,'');
+  const banner=(q.edition.sources?.length&&bfState!=='local')?'<div class="src-banner"><span>各段標記之完整原文（英中對照與高中課本）由本機 <code>textbook-figs.js</code> 載入，匯入後將直接附於各小節下方。</span>'+button+'</div>':'';
+  return banner+html+bookFigs(q);
+ }
+ const byId=Object.fromEntries(lib.map(r=>[r.id||r.name,r]));
+ const used=new Set();
+ html=html.replace(/<div class="src-slot" data-refs="([^"]*)"><\/div>/g,(_,ids)=>{
+  const items=ids.split(',').map(id=>byId[id.trim()]).filter(Boolean);
+  items.forEach(r=>used.add(r.id||r.name));
+  if(!items.length)return '';
+  return '<div class="src-group"><div class="src-label">原文依據</div>'+items.map(passageCard).join('')+'</div>';
+ });
+ const rest=lib.filter(r=>!used.has(r.id||r.name));
+ if(rest.length)html+='<div class="src-group"><div class="src-label">對應原文</div>'+rest.map(passageCard).join('')+'</div>';
+ return html+bookFigs(q);
+}
+function refSummary(q){
+ const k=slugNow+'/'+q.uid,lib=BF?.library?.[k],sources=q.edition.sources||[];
+ const button=bfState==='local'?'':'<button type="button" class="toggle" onclick="pickFigs()">更新私人圖文檔</button>';
+ const status=bfState==='local'?'':(lib?'<p class="subtle">已載入本機私人圖文檔，對應原文已直接附於上方「完整學理解說」各段。'+button+'</p>':'<p class="subtle">完整中英對照與高中課本原文留存於本機 <code>textbook-figs.js</code>，不隨公開網頁發佈。'+button+'</p>');
  return '<p class="subtle">原卷　'+esc(q.src+' · '+q.part)+(q.p?' · 第 '+esc(q.p)+' 頁':'')+'</p>'+
- (lib?'':'<p>完整段落由本機的 textbook-figs.js 載入。'+button+'</p>')+
- sources.map((name,i)=>{
- const r=lib?.find(a=>a.name===name);if(!r)return '<p>'+esc(name)+'</p>';
- const link='';
- return '<div class="origin"><b>'+esc(name)+'</b> '+link+(r.en?'<blockquote lang="en">'+esc(r.en)+'</blockquote>':'')+'<blockquote>'+esc(r.zh)+'</blockquote></div>'
- }).join('')+(lib?button:'')
+ (sources.length?'<ul class="bib-list">'+sources.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul>':'')+status;
 }
 function revisedSolution(q){
  const x=q.edition,fold=(t,b)=>'<details open><summary>'+t+'</summary><div class="inside">'+b+'</div></details>';
- return '<section class="solution rewrite" id="sol'+q.uid+'">'+fold('考場示範答案','<small>'+esc(q.status)+' · 依原題配分整理</small>'+x.answer)+fold('得分關鍵','<small>整理後的理解，非官方配分細則</small>'+x.points)+fold('完整學理解說',x.explain+bookFigs(q))+fold('教學延伸',x.teach)+fold('參考來源與原文',originalText(q))+'</section>'
+ return '<section class="solution rewrite" id="sol'+q.uid+'">'+fold('考場示範答案','<small>'+esc(q.status)+' · 依原題配分整理</small>'+x.answer)+fold('得分關鍵','<small>整理後的理解，非官方配分細則</small>'+x.points)+fold('完整學理解說',hydrateExplain(q))+fold('教學延伸',x.teach)+fold('參考來源',refSummary(q))+'</section>'
 }
 // END FIVE LAYERS
 
