@@ -379,7 +379,11 @@ function toggleEvidence(btn){
   if(!text)return '';
   if(!range.length)return '<small>英文原段（含上下文）</small><blockquote lang="en">'+esc(text)+'</blockquote>';
   const a=Array.from(text),[start,end]=range;
-  return '<blockquote lang="'+lang+'"><mark>'+esc(a.slice(start,end).join('').trim())+'</mark></blockquote>'
+  const value=a.slice(start,end).join(''),focus=value.trim();
+  const key='<mark>'+esc(focus)+'</mark>';
+  if(lang==='zh-Hant')return '<blockquote lang="zh-Hant">'+key+'</blockquote>';
+  const offset=start+Array.from(value.slice(0,value.indexOf(focus))).length;
+  return '<small>英文原段（含上下文）</small><blockquote lang="en">'+esc(a.slice(0,offset).join(''))+key+esc(a.slice(offset+Array.from(focus).length).join(''))+'</blockquote>'
  }
  box.innerHTML='<strong>答案主張　'+esc(claim)+'</strong><div class="proof-note"><b>對照說明</b>　'+esc(why)+'</div><div class="proof-book">'+esc(bib)+'</div>'+
  (r?excerpt(r.zh,zh,'zh-Hant')+excerpt(r.en,en,'en'):'<small>載入本機私人圖文檔後，可在這裡核對教材原句。</small> <button class="toggle" type="button" onclick="pickFigs()">更新私人圖文檔</button>');
