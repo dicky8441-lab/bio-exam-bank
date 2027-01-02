@@ -450,7 +450,7 @@ function zoomSketch(img){
 }
 function revisedSolution(q){
  const x=q.edition,fold=(t,b)=>'<details open><summary>'+t+'</summary><div class="inside">'+b+'</div></details>';
- return '<section class="solution rewrite" id="sol'+q.uid+'">'+fold('考場示範答案','<small>'+esc(q.status)+' · 點選書目可核對依據，考場作答免抄書目。</small>'+x.answer)+fold('得分關鍵','<small>整理後的理解，非官方配分細則</small>'+x.points)+fold('完整學理解說',hydrateExplain(q))+fold('教學延伸',x.teach)+fold('參考來源',refSummary(q))+'</section>'
+ return '<section class="solution rewrite" id="sol'+q.uid+'">'+fold('考場示範答案','<small>'+esc(q.status)+' · 點選書目可核對依據，考場作答免抄書目。</small>'+(!isEssay(q)&&!q.opts.length&&result(q)?'<p class="self-result">'+result(q)+'</p>':'')+x.answer)+fold('得分關鍵','<small>整理後的理解，非官方配分細則</small>'+x.points)+fold('完整學理解說',hydrateExplain(q))+fold('教學延伸',x.teach)+fold('參考來源',refSummary(q))+'</section>'
 }
 // END FIVE LAYERS
 
