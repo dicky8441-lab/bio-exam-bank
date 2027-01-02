@@ -357,16 +357,31 @@ function sourceTag(r){
  const cls=r.kind==='teacher'?' teacher':r.kind==='hs'?' hs':'';
  return '<span class="apa-cite'+cls+'">('+esc(r.cite)+')</span>'
 }
+function formatMath(inner){
+ let s=inner.replace(/\u200b/g,'');
+ for(let i=0;i<3;i++)s=s.replace(/\\(?:text|mathrm)\{([^{}]*)\}/g,'$1');
+ s=s.replace(/\\tfrac\{?1\}?\{?2\}?/g,'½').replace(/\\rightarrow/g,'→').replace(/\\leftrightarrow/g,'↔').replace(/\\times/g,'×').replace(/\\prime/g,'′').replace(/\\circ/g,'°').replace(/\\Delta/g,'Δ').replace(/\\alpha/g,'α').replace(/\\beta/g,'β').replace(/\\gamma/g,'γ').replace(/\\mu/g,'μ').replace(/\\[, ]/g,' ');
+ s=s.replace(/\^\{?\s*′\s*\}?/g,'′').replace(/\^\{?\s*°\s*\}?/g,'°').replace(/\^\{\s*′°\s*\}/g,'′°');
+ s=s.replace(/_\{([^{}]+)\}/g,'<sub>$1</sub>').replace(/\^\{([^{}]+)\}/g,'<sup>$1</sup>');
+ s=s.replace(/_([A-Za-z0-9+−-])/g,'<sub>$1</sub>').replace(/\^([A-Za-z0-9+−\-‡])/g,'<sup>$1</sup>');
+ return s.replace(/[{}]/g,'').replace(/\s+([′°])/g,'$1').replace(/Δ\s+G/g,'ΔG').replace(/\s{2,}/g,' ').trim();
+}
+function formatQuote(t){
+ let h=esc(t);
+ h=h.replace(/\$([^$\n\u4e00-\u9fff]+?)\$/g,(_,m)=>formatMath(m));
+ h=h.replace(/\*([^*\n]+?)\*/g,'<em>$1</em>');
+ return h;
+}
 function passageCard(group){
  const r=group[0], identifiers=group.map(s=>s.id).join(',');
  const cats=[...new Set(group.map(g=>g.category||(g.kind==='hs'?'高中課本':'原文書譯文')))];
  const tags=[...new Set(group.map(sourceTag))].join('');
  const labels=[...new Set(group.map(s=>s.bib))].map(esc).join('、')+(group.some(r=>r.sharedWith)?'（重疊內容以學生課本為準）':'');
- const bodies=[...new Set(group.map(s=>s.en).filter(Boolean))].map(t=>'<blockquote lang="en">'+esc(t)+'</blockquote>').join('');
+ const bodies=[...new Set(group.map(s=>s.en).filter(Boolean))].map(t=>'<blockquote lang="en">'+formatQuote(t)+'</blockquote>').join('');
  return '<div class="origin" tabindex="-1" data-evidence="'+esc(identifiers)+'"><div class="origin-head">'+tags+
  '<span class="origin-bib">'+esc(cats.join('、'))+' · '+labels+'</span></div>'+
  (r.topic?'<div class="focus-topic">'+esc(r.topic)+'</div>':'')+
- '<blockquote lang="zh-Hant">'+esc(r.zh)+'</blockquote>'+bodies+'</div>'
+ '<blockquote lang="zh-Hant">'+formatQuote(r.zh)+'</blockquote>'+bodies+'</div>'
 }
 function toggleEvidence(btn){
  const section=btn.closest('.rewrite'),q=by[section.id.slice(3)],scope=btn.closest('tr')||btn.closest('.inline-basis');
@@ -381,13 +396,13 @@ function toggleEvidence(btn){
  box.setAttribute('role','region');box.setAttribute('aria-label',claim);
  function excerpt(text,range,lang){
   if(!text)return '';
-  if(!range.length)return '<small>英文原段（含上下文）</small><blockquote lang="en">'+esc(text)+'</blockquote>';
+  if(!range.length)return '<small>英文原段（含上下文）</small><blockquote lang="en">'+formatQuote(text)+'</blockquote>';
   const a=Array.from(text),[start,end]=range;
   const value=a.slice(start,end).join(''),focus=value.trim();
-  const key='<mark>'+esc(focus)+'</mark>';
+  const key='<mark>'+formatQuote(focus)+'</mark>';
   if(lang==='zh-Hant')return '<blockquote lang="zh-Hant">'+key+'</blockquote>';
   const offset=start+Array.from(value.slice(0,value.indexOf(focus))).length;
-  return '<small>英文原段（含上下文）</small><blockquote lang="en">'+esc(a.slice(0,offset).join(''))+key+esc(a.slice(offset+Array.from(focus).length).join(''))+'</blockquote>'
+  return '<small>英文原段（含上下文）</small><blockquote lang="en">'+formatQuote(a.slice(0,offset).join(''))+key+formatQuote(a.slice(offset+Array.from(focus).length).join(''))+'</blockquote>'
  }
  box.innerHTML='<strong>答案主張　'+esc(claim)+'</strong><div class="proof-note"><b>對照說明</b>　'+esc(why)+'</div><div class="proof-book">'+esc(bib)+'</div>'+
  (r?excerpt(r.zh,zh,'zh-Hant')+excerpt(r.en,en,'en'):'<small>載入本機私人圖文檔後，可在這裡核對教材原句。</small> <button class="toggle" type="button" onclick="pickFigs()">更新私人圖文檔</button>');
